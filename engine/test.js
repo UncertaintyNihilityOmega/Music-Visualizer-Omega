@@ -205,5 +205,29 @@ check('a loud passage is clearly visible', loud > 0.3, `level ${loud.toFixed(2)}
   check('song map: confidence is between 0 and 1', map.confidence >= 0 && map.confidence <= 1, `${map.confidence}`);
 }
 
+/* idle animations (ROADMAP item 42): twenty, all sound numbers, no two alike */
+{
+  const Idle = require('../js/core/idle.js'), trace = {};
+  let bad = '';
+  for (const n of Idle.names){
+    trace[n] = [];
+    for (let t = 0; t < 40; t += 0.1){
+      const s = Idle.song(n, t);
+      const row = [s.kick, s.snare, s.hat, s.bass, s.arp, s.full, s.body === undefined ? 0.1 + 0.5 * Math.pow(s.full, 1.5) : s.body, Math.log2(s.arpHz) / 10];
+      const b = (s.bumps || []).slice(0, 2); row.push(b[0] ? Math.log2(b[0][0]) / 10 : 0, b[1] ? Math.log2(b[1][0]) / 10 : 0);
+      if (row.some(v => !Number.isFinite(v) || v < 0 || v > 2) || !s.chord || s.chord.tones.length !== 4 || !(s.bassHz > 0) || !Number.isInteger(s.arpNote)) bad = bad || `${n} at ${t.toFixed(1)} s`;
+      trace[n].push(...row);
+    }
+  }
+  check('idle animations: there are 20', Idle.names.length === 20, `${Idle.names.length}`);
+  check('idle animations: every number is usable for 40 s', !bad, bad || 'all fine');
+  let near = 1e9, pair = '';
+  Idle.names.forEach((a, i) => Idle.names.slice(i + 1).forEach(b => {
+    const d = trace[a].reduce((s, v, j) => s + Math.abs(v - trace[b][j]), 0) / trace[a].length;
+    if (d < near){ near = d; pair = `${a} / ${b}`; }
+  }));
+  check('idle animations: no two are alike', near > 0.03, `closest: ${pair}, ${near.toFixed(3)}`);
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

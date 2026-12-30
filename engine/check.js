@@ -72,6 +72,7 @@ for (const p of pageFiles) before(p, 'js/pages/pages-mount.js', 'pages are mount
 before('js/pages/pages-mount.js', 'js/core/state.js', 'state.js looks page elements up by id');
 before('js/core/settings.js', 'js/core/audio-engine.js', 'the engine registers its settings');
 before('js/core/analysis.js', 'js/core/audio-engine.js', 'the engine wraps the analyser');
+before('js/core/idle.js', 'js/core/canvas-core.js', 'the setting lists the idle animations');
 before('js/core/themes.js', 'js/modes/mode-basic.js', 'Basic draws with the theme look');
 before('js/core/fx.js', 'js/core/mode-registry.js', 'the frame loop wraps every mode in the picture layer');
 before('js/games/games-shared.js', 'js/games/games-host.js', 'the host uses the shared framework');
@@ -433,6 +434,9 @@ before('js/core/icons.js', 'js/pages/pages-mount.js', 'the page tabs get their i
 
 /* 9f. modes the user found wrong (2026-12-30) */
 {
+  const mic = read('js/core/audio-engine.js'), lq = read('js/modes/mode-liquid.js');
+  if (!/micBoost\.connect\(Aud\.analyser\)/.test(mic) || !/if \(Aud\.source === 'mic'\) levelMic/.test(mic)) err('audio-engine.js: the microphone must be turned up before the analysis (levelMic), or Liquid stands still in a room');
+  if (!/hornTo = next/.test(lq) || !/axis \+= /.test(lq)) err('mode-liquid.js: the horns must travel round the drop, not stay on top');
   const ice = read('js/modes/mode-ice.js'), aq = read('js/modes/mode-aqua.js'), na = read('js/modes/mode-nature.js');
   if (!/function crackPicture/.test(ice) || !/ctx\.drawImage\(im\.pic/.test(ice)) err('mode-ice.js: a crack must be painted once (crackPicture) and copied, not stroked every frame (50 ms a frame in fullscreen)');
   if (/if \(scatter\)\{[^}]*scx/.test(aq)) err('mode-aqua.js: a kick must not push every fish away from one point (they gather at the sides)');

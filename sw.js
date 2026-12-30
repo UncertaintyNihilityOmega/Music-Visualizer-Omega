@@ -8,7 +8,7 @@
    The list and version are written by  node engine/sw-build.js .
    ========================================================================= */
 /* BUILD:START (written by engine/sw-build.js; do not edit by hand) */
-var VERSION = '0.2.0-dev-7a71d05c6b';
+var VERSION = '0.2.0-dev-30de5f9365';
 var FILES = [
   'css/styles.css',
   'icons/icon-180.png',
@@ -24,6 +24,7 @@ var FILES = [
   'js/core/dialog.js',
   'js/core/fx.js',
   'js/core/icons.js',
+  'js/core/idle.js',
   'js/core/install.js',
   'js/core/mode-registry.js',
   'js/core/piano-voice.js',

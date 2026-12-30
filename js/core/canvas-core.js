@@ -165,8 +165,9 @@
 
   Can.onLost(function(){ emojiSprites = {}; glyphCache = {}; });
 
-  App.cfg.registerDefaults('look', { dprCap: 1.5, fps: 60, motion: 1, glow: 0.5, fx: 1, fsTurn: true, keepAwake: true, keepName: false, seekMap: false, flash: true, texts: true });
+  App.cfg.registerDefaults('look', { dprCap: 1.5, fps: 60, motion: 1, glow: 0.5, fx: 1, fsTurn: true, keepAwake: true, idle: 'Ghost song', keepName: false, seekMap: false, flash: true, texts: true });
   App.cfg.registerSchema({ id: 'look', label: 'Performance & feel', fields: [
+    ['idle', 'Idle animation (while nothing plays)', 'select', App.idle.names],
     ['dprCap', 'Render resolution', 'range', 1, 2, 0.25],
     ['fps', 'Frame rate cap', 'select', [30, 45, 60]],
     ['motion', 'Motion speed', 'range', 0.2, 2, 0.05],

@@ -271,6 +271,23 @@
   Aud.micSupported = function(){
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   };
+  // A microphone in a room hears music about 30 dB quieter than a file plays it, and the analyser's own level
+  // matching (x4 at most) cannot make that up: the drive stayed at 0 and Liquid stood still (the user, 2026-12-30).
+  // So the microphone is turned up before the analysis until its loudest recent moments are as loud as a song's.
+  // Below MIC_NOISE there is only the room's hiss: the boost eases back instead of blowing it up.
+  var MIC_TARGET = 0.2, MIC_NOISE = 0.0012, MIC_MAX = 60, micBoost = null, micMeter = null, micPeak = 0, micBuf = null, micAge = 0;
+  function levelMic(dt){
+    if (!micBuf) micBuf = new Float32Array(2048);
+    micMeter.getFloatTimeDomainData(micBuf);
+    var sum = 0;
+    for (var i = 0; i < micBuf.length; i++) sum += micBuf[i] * micBuf[i];
+    var rms = Math.sqrt(sum / micBuf.length);
+    micAge += dt;
+    if (rms > MIC_NOISE) micPeak = rms > micPeak ? micPeak + (rms - micPeak) * (1 - Math.exp(-8 * dt)) : micPeak * Math.exp(-dt / (micAge < 3 ? 0.8 : 7));   // quick to find the room's level at first, then slow, so a quiet verse stays quiet
+    else micPeak += (MIC_TARGET / 8 - micPeak) * (1 - Math.exp(-dt / 5));
+    Aud.micGain = Math.max(0.5, Math.min(MIC_MAX, MIC_TARGET / Math.max(1e-4, micPeak)));
+    micBoost.gain.value = Aud.micGain;
+  }
   // Resolves once the mic is feeding the analysers. Rejects with an Error
   // whose message is safe to show the user.
   Aud.startMic = function(){
@@ -287,8 +304,15 @@
         Aud.micStream = stream;
         micNode = Aud.audioCtx.createMediaStreamSource(stream);
         try { mediaNode.disconnect(Aud.analyser); mediaNode.disconnect(Aud.pitchAnalyser); } catch (e) {}
-        micNode.connect(Aud.analyser);
-        micNode.connect(Aud.pitchAnalyser);
+        micBoost = Aud.audioCtx.createGain();
+        micMeter = Aud.audioCtx.createAnalyser();
+        micMeter.fftSize = 2048;
+        micPeak = MIC_TARGET / 8;
+        micAge = 0;
+        micNode.connect(micMeter);
+        micNode.connect(micBoost);
+        micBoost.connect(Aud.analyser);
+        micBoost.connect(Aud.pitchAnalyser);
         // one or the other: the song stops when the microphone starts, and starting a song ends the microphone
         S.audio.pause();
         S.plainAudio.pause();
@@ -304,7 +328,7 @@
   };
   Aud.stopMic = function(){
     if (Aud.source !== 'mic') return;
-    try { micNode.disconnect(); } catch (e) {}
+    try { micNode.disconnect(); micBoost.disconnect(); } catch (e) {}
     if (Aud.micStream) Aud.micStream.getTracks().forEach(function(tr){ tr.stop(); });
     Aud.micStream = null;
     micNode = null;
@@ -333,49 +357,9 @@
        bars 5-8  full    snare, busy hats, bass line, faster arpeggio
      so the calm-to-loud behaviour of a mode can be seen without a song.
      Nothing here makes sound. */
-  var IDLE_BPM = 96;
-  // four chords, one per bar: root and the notes the arpeggio walks (MIDI numbers)
-  var IDLE_CHORDS = [
-    { root: 45, tones: [57, 60, 64, 69] },   // A minor
-    { root: 41, tones: [53, 57, 60, 65] },   // F
-    { root: 48, tones: [60, 64, 67, 72] },   // C
-    { root: 43, tones: [55, 59, 62, 67] }    // G
-  ];
-  var IDLE_ARP = [0, 1, 2, 3, 2, 1, 2, 3];
-  var IDLE_BASS = [1, 0, 0.7, 0, 0.85, 0, 0.7, 0.5];   // bass-note strength on each half beat
-  function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-  // where the ghost song is at time t (seconds)
-  function idleSong(t){
-    var beat = t * IDLE_BPM / 60, bar = Math.floor(beat / 4), inBar = beat - bar * 4;
-    var loopBar = bar % 8, fb = inBar - Math.floor(inBar);
-    // how full the arrangement is: 0.35 calm, rising through the build, 1 full
-    var full = loopBar < 2 ? 0.35 : (loopBar < 4 ? 0.35 + ((loopBar - 2) * 4 + inBar) / 8 * 0.65 : 1);
-    var section = loopBar < 2 ? 'calm' : (loopBar < 4 ? 'build' : 'full');
-    var chord = IDLE_CHORDS[bar % 4];
-    var half = Math.floor(inBar * 2), fHalf = inBar * 2 - half;
-    var q = Math.floor(inBar * 4), fQ = inBar * 4 - q;
-    var s = { section: section, full: full, chord: chord, beatInBar: Math.floor(inBar) };
-    // kick: beats 1 and 3 while calm, every beat after that
-    var kickOn = section !== 'calm' || Math.floor(inBar) % 2 === 0;
-    s.kick = kickOn ? Math.exp(-fb * 0.625 * 14) * (section === 'calm' ? 0.6 : 1) : 0;
-    // snare on beats 2 and 4 of the full part, and a fill at the end of the build
-    var snareOn = (section === 'full' && Math.floor(inBar) % 2 === 1) || (loopBar === 3 && inBar >= 3);
-    s.snare = snareOn ? Math.exp(-(loopBar === 3 && inBar >= 3 ? fQ * 0.156 : fb * 0.625) * 17) : 0;
-    // hi-hat: off beats in the build, every quarter beat when full
-    s.hat = section === 'calm' ? 0
-          : (section === 'build' ? (half % 2 === 1 ? Math.exp(-fHalf * 0.3125 * 26) * 0.7 : 0)
-                                 : Math.exp(-fQ * 0.156 * 30) * (q % 2 === 1 ? 1 : 0.55));
-    // bass line: only once the build starts
-    s.bassHz = midiHz(chord.root);
-    s.bass = section === 'calm' ? 0 : IDLE_BASS[half] * Math.exp(-fHalf * 0.3125 * 4.5) * full;
-    // arpeggio: half-beat steps while calm, quarter-beat steps after
-    var step = section === 'calm' ? half : q, fStep = section === 'calm' ? fHalf * 0.3125 : fQ * 0.156;
-    s.arpNote = chord.tones[IDLE_ARP[step % 8]] + (section === 'full' && step % 8 >= 4 ? 12 : 0);
-    s.arpHz = midiHz(s.arpNote);
-    s.arp = Math.exp(-fStep * (section === 'calm' ? 4 : 7)) * (0.55 + 0.45 * full);
-    return s;
-  }
   // t in seconds; left out = the engine's own clock (A.t), which is what the last frame used
+  function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  function idleSong(t){ return App.idle.song(App.cfg.CFG.look.idle, t); }      // js/core/idle.js
   Aud.idleSong = function(t){ return idleSong(t === undefined ? A.t : t); };
 
   var idleLog2 = null, idleRate = 0;
@@ -392,7 +376,9 @@
     var kickL2 = L2(52 + 34 * s.kick), bassL2 = L2(s.bassHz * 2), arpL2 = L2(s.arpHz);
     var padL2 = [L2(midiHz(s.chord.tones[0])), L2(midiHz(s.chord.tones[1])), L2(midiHz(s.chord.tones[2]))];
     var snareL2 = L2(1700), hatL2 = L2(9000);
-    var body = 0.1 + 0.5 * Math.pow(s.full, 1.5);
+    var body = s.body === undefined ? 0.1 + 0.5 * Math.pow(s.full, 1.5) : s.body;
+    var padUp = s.pad === undefined ? 1 : s.pad, bumps = s.bumps || [], bl;
+    for (bl = 0; bl < bumps.length; bl++) bumps[bl][3] = L2(bumps[bl][0]);
     // val is how strong this bin should LOOK (0..1); it is written back
     // through the inverse of the engine's loudness curve and treble lift so
     // the preview has the same shape whatever those two settings are.
@@ -409,7 +395,8 @@
       var pad = (0.6 + 0.4 * Math.sin(t * 0.7)) * bump(l2, padL2[0], 0.1)
               + (0.6 + 0.4 * Math.sin(t * 0.9 + 2)) * bump(l2, padL2[1], 0.1)
               + (0.6 + 0.4 * Math.sin(t * 1.1 + 4)) * bump(l2, padL2[2], 0.1);
-      val += 0.22 * pad * (0.6 + 0.4 * s.full);
+      val += 0.22 * pad * padUp * (0.6 + 0.4 * s.full);
+      for (bl = 0; bl < bumps.length; bl++) val += bumps[bl][2] * bump(l2, bumps[bl][3], bumps[bl][1]);
       val += s.arp * (0.5 * bump(l2, arpL2, 0.09) + 0.24 * bump(l2, arpL2 + 1, 0.09) + 0.12 * bump(l2, arpL2 + 1.585, 0.09));
       val += 0.5 * s.snare * bump(l2, snareL2, 1.5);
       val += 0.42 * s.hat * bump(l2, hatL2, 0.7);
@@ -426,7 +413,7 @@
     var td = Aud.timeData, m = td.length, w = 6.283 / Aud.sampleRate;
     var kHz = 50 + 40 * s.kick, bHz = s.bassHz * 2, aHz = s.arpHz;
     var p0 = midiHz(s.chord.tones[0]), p1 = midiHz(s.chord.tones[2]);
-    var padA = 0.07 * (0.6 + 0.4 * s.full);
+    var padA = 0.07 * padUp * (0.6 + 0.4 * s.full);
     for (var j = 0; j < m; j++){
       var y = 0.5 * s.kick * Math.sin(j * w * kHz + t * 2.1)
             + 0.34 * s.bass * Math.sin(j * w * bHz + t * 1.3)
@@ -434,6 +421,7 @@
             + 0.2 * s.arp * Math.sin(j * w * aHz + t * 3.1)
             + 0.09 * s.snare * (Math.sin(j * w * 1370 + t * 17) + Math.sin(j * w * 2290 + t * 29) + Math.sin(j * w * 3710 + t * 41))
             + 0.07 * s.hat * (Math.sin(j * w * 6500 + t * 53) + Math.sin(j * w * 9100 + t * 71));
+      for (bl = 0; bl < bumps.length; bl++) y += 0.3 * bumps[bl][2] * Math.sin(j * w * bumps[bl][0] + t * (1.1 + bl * 0.7));
       td[j] = Math.max(0, Math.min(255, 128 + y * 118));
     }
   }
@@ -445,6 +433,7 @@
     var now = nowMs === undefined ? performance.now() : nowMs;
     var dt = (now - lastT) / 1000;
     lastT = now;
+    if (Aud.source === 'mic') levelMic(Math.max(0, Math.min(0.1, dt)));
     if (Aud.isLive()){
       Aud.analyser.getByteFrequencyData(Aud.freqData);
       Aud.analyser.getByteTimeDomainData(Aud.timeData);

@@ -9,7 +9,10 @@
                     49.8 s and 129.8 s): within two frames the drop grows to about 1.4 times its
                     size and throws up two sharp horns on its upper left and right; a bright copy
                     of its shape flashes behind it; the whirlpool jumps towards the viewer and
-                    specks fly outward. It is back to rest in about 0.3 s.
+                    specks fly outward. It is back to rest in about 0.3 s. Every kick throws the horns
+                    up somewhere else, and the bass, which stands where they are, travels round the drop
+                    with them (the user, 2026-12-30: they "always stay on top")
+     voices         a ripple runs round the edge, and the drop drifts about in the water
      snare          the drop throws droplets, which fall back in
      tap            a splash where the finger lands
 
@@ -41,9 +44,11 @@
   var hist = [], histAt = 0;                  // the edge a few frames ago, for the rings that follow
   for (var hi = 0; hi < HIST; hi++) hist.push(new Float32Array(N));
   var poke = new Float32Array(N);             // extra push from a tap, dies away
+  var driftX = 0, driftY = 0;
   var drops = [], spin = 0, swell = 0, specks = null;
   var tw = 0, hue = 0;                        // the edge's slow waves and the rainbow's hue: both advance with the music, not with the clock
-  var HORN = 0.72;                            // where the two horns stand, in radians from the top
+  var horn = 0.72, hornTo = 0.72;             // where the two horns stand, in radians from the axis; each kick sends them on
+  var axis = 0, turnDir = 1, runner = 0;      // the axis both sides mirror round turns with the music; the ripple's place
 
   function hash(a, b){ var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
 
@@ -151,7 +156,12 @@
   function draw(){
     var w = canvas.width, h = canvas.height, k = Can.dpr(), dt = A.dt, cfg = Cfg.CFG.liquid;
     var mo = Cfg.CFG.look.motion, L = look();
-    var cx = w / 2, cy = h / 2, minDim = Math.min(w, h);
+    var minDim = Math.min(w, h);
+    // the drop drifts about in the water, further the louder it is
+    var roam = minDim * 0.09 * Math.min(1, A.drive * 1.5);
+    driftX = U.env(driftX, Math.sin(tw * 0.9) * roam * 1.6, 1.5, 1.5, dt);
+    driftY = U.env(driftY, Math.sin(tw * 1.37 + 1) * roam, 1.5, 1.5, dt);
+    var cx = w / 2 + driftX, cy = h / 2 + driftY;
     var R = minDim * 0.15 * cfg.size;
     var rim = U.hexRGB(L.rim), i;
     var form = cfg.followTheme && App.theme.look && App.theme.look.liquid ? App.theme.current : '';
@@ -242,13 +252,27 @@
     tw += dt * mo * (0.08 + 1.2 * A.drive);
     hue += dt * mo * (2 + 60 * A.drive);
     var t = tw;
+    if (A.kickHit > 0.25 && calm > 0.1){
+      // to a new place, at least a third of the way round one side from the last
+      var next = 0.35 + Math.random() * 2.3;
+      if (Math.abs(next - hornTo) < 0.8) next = hornTo > 1.5 ? hornTo - 1 : hornTo + 1;
+      hornTo = next;
+      if (Math.random() < 0.2) turnDir = -turnDir;
+    }
+    horn = U.env(horn, hornTo, 9, 9, dt);
+    axis += dt * mo * turnDir * (0.02 + 0.75 * A.drive + 0.9 * swell);
+    runner += dt * mo * (0.5 + 5 * A.drive);
+    var ripple = Math.min(0.16, (A.mid * 0.16 + A.snare * 0.08) * big) * cfg.wobble;
     for (i = 0; i < N; i++){
       // u: 0 at the bottom (bass), 1 at the top (treble); both sides alike
       var ang = i / N * 6.283;
       var phi = ang > Math.PI ? 6.283 - ang : ang;           // 0 at the top, pi at the bottom, both sides alike
-      // The bass stands on the two "shoulders" (HORN from the top). From there the sound runs
-      // down to the treble at the bottom; the lowest few bars fold back over the top.
-      var u = phi >= HORN ? (phi - HORN) / (Math.PI - HORN) : (HORN - phi) / HORN * 0.2;
+      // The sound is laid out from the travelling axis, alike on both sides of it: the bass stands on the two
+      // "shoulders" (horn, from the axis). From there it runs on to the treble; the lowest few bars fold back.
+      var side = (ang - axis) % 6.283;
+      if (side < 0) side += 6.283;
+      var psi = side > Math.PI ? 6.283 - side : side;
+      var u = psi >= horn ? (psi - horn) / (Math.PI - horn) : (horn - psi) / horn * 0.2;
       var bf = u * (BARS - 1), b0 = Math.floor(bf), b1 = Math.min(BARS - 1, b0 + 1), fr = bf - b0;
       fr = fr * fr * (3 - 2 * fr);
       var v = vals[b0] + (vals[b1] - vals[b0]) * fr;
@@ -259,7 +283,9 @@
       v = Math.pow(v, 1.5) * (0.18 + 1.1 * Math.pow(1 - u, 2.2));
       var target = (v * 0.5 * big + slow * 0.035 * (0.12 + 1.5 * A.drive)) * cfg.wobble;
       // the boom: two sharp horns, pointed because the push falls away evenly on both sides
-      target += Math.exp(-Math.abs(phi - HORN) / 0.24) * swell * 0.8;
+      target += Math.exp(-Math.abs(psi - horn) / 0.24) * swell * 0.8;
+      // the voices: a ripple that runs round the drop
+      target += Math.sin(ang * 7 - runner * 2) * (0.5 + 0.5 * Math.sin(ang * 2 + runner)) * ripple;
       if (L.kind === 'slime'){
         // drips: three lobes hang from the lower half and stretch as they fill
         var down = Math.max(0, -Math.cos(ang));
@@ -394,7 +420,7 @@
 
   App.modes.register('liquid', { draw: draw, paintBG: paintBG, bgColors: bgColors, onTap: onTap, reset: reset, fx: 1,
     // for the browser probe: how far the boom has swollen the drop, and its longest horn
-    probe: function(){ var mx = 0; for (var i = 0; i < N; i++) if (rad[i] > mx) mx = rad[i]; return { swell: swell, horn: mx }; } });
+    probe: function(){ var mx = 0; for (var i = 0; i < N; i++) if (rad[i] > mx) mx = rad[i]; return { swell: swell, horn: mx, at: horn, axis: axis }; } });
 
   App.cfg.registerDefaults('liquid', {
     followTheme: true, size: 1, wobble: 1, boom: 1, rings: 3, swirl: true, specks: true, droplets: true, mark: true, glow: 0.6,
