@@ -504,15 +504,11 @@
     }
     return null;
   }
-  // a touched key sounds at once, with the piano sound on. While a paused
-  // song's late sound is held the sound engine is stopped, so nothing can
-  // sound then; the key still lights.
+  // a touched key sounds at once, with the piano sound on: also while the song is paused (App.pianoTouch has a
+  // sound engine of its own). Not with the microphone, which would hear it.
   function playTouch(m){
-    var Voice = App.pianoVoice;
-    if (!Cfg.CFG.piano.sound || !Voice || Aud.source === 'mic' || Aud.frozen) return;
-    Aud.ensureAudioGraph();
-    var ctxA = Aud.audioCtx;
-    if (ctxA.state === 'suspended'){ var p = ctxA.resume(); if (p && p.catch) p.catch(function(){}); }
+    var Voice = App.pianoTouch;
+    if (!Cfg.CFG.piano.sound || !Voice || Aud.source === 'mic') return;
     Voice.noteOff(Voice.noteOn(m, 0.8, 0), 1.2);
   }
   // a music-note icon drawn with paths, centred on 0,0 and about u high:

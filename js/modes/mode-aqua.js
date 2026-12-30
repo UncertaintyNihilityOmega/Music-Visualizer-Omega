@@ -229,11 +229,20 @@
         ax += (f.dir * f.sp * k * (1 + A.level * 0.8) - f.vx) * 1.6 * (1 - together * 0.9);
         ay += (Math.sin(A.t * 0.8 + f.ph) * 9 * k - f.vy) * 1.3;
         if (together > 0.05){ ax -= f.vx * 1.4 * together; ay -= f.vy * 0.6 * together; }
+        // a kick startles the school: each fish darts its own way, ahead of itself more often than back. (They all
+        // used to flee from one point near the middle, so a loud song blew them to the sides and kept them there.)
         if (scatter){
-          var dx = f.x - scx, dy = f.y - scy, d = Math.sqrt(dx * dx + dy * dy) || 1;
-          f.vx += dx / d * scatter * (0.6 + Math.random() * 0.6);
-          f.vy += dy / d * scatter * 0.55;
-          f.dir = dx >= 0 ? 1 : -1;
+          if (Math.random() < 0.3) f.dir = -f.dir;
+          f.vx += f.dir * scatter * (0.4 + Math.random() * 0.6);
+          f.vy += (Math.random() - 0.5) * scatter * 1.1;
+        }
+        // and keeps a little room round itself, so they spread over the whole tank
+        for (var o = 0; o < aquaFish.length; o++){
+          if (o === i) continue;
+          var nx = f.x - aquaFish[o].x, ny = f.y - aquaFish[o].y, room = 95 * k;
+          if (nx > w / 2) nx -= w; else if (nx < -w / 2) nx += w;      // the tank goes round: left meets right
+          var nd = Math.sqrt(nx * nx + ny * ny);
+          if (nd < room && nd > 0.01){ var pu = (1 - nd / room) * 150 * k * (1 - together); ax += nx / nd * pu; ay += ny / nd * pu; }
         }
         f.vx += ax * dt; f.vy += ay * dt;
         f.x += f.vx * dt * mo;
@@ -446,7 +455,8 @@
   function reset(){ aquaBubbles = []; aquaRings = []; aquaDrops = []; aquaRipples = []; }
   Can.addResizeHook(function(){ aquaFish = []; aquaDrops = []; aquaRipples = []; });
 
-  App.modes.register('aqua', { draw: drawAqua, paintBG: paintBG, onTap: onTap, reset: reset, fx: 0.5 });
+  // probe: read by checks in the browser, never by the app
+  App.modes.register('aqua', { probe: function(){ return { fish: aquaFish }; }, draw: drawAqua, paintBG: paintBG, onTap: onTap, reset: reset, fx: 0.5 });
 
   App.cfg.registerDefaults('aqua', {
     bubbles: 1, bubbleSize: 1, hatBubbles: true, rings: 1, ringLife: 2.4, drift: 1, caustics: true,

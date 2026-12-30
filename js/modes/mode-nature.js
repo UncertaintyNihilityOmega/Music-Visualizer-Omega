@@ -91,6 +91,22 @@
     }
   }
 
+  // Free ground for a flower at or near x: no closer to another than their heads are wide (tapping one spot used to
+  // stack them; the user, 2026-12-30). Looks outwards from x a step at a time, as far as reach; null = no room.
+  function freeGround(x, size, reach){
+    var w = canvas.width, step = 3 * Can.dpr();
+    function free(px){
+      for (var i = 0; i < natFlowers.length; i++) if (Math.abs(natFlowers[i].x - px) < (natFlowers[i].size + size) * FLOWER_ROOM) return false;
+      return px > size * 2 && px < w - size * 2;
+    }
+    for (var d = 0; d <= reach; d += step){
+      var side = Math.random() < 0.5 ? 1 : -1;
+      if (free(x + d * side)) return x + d * side;
+      if (free(x - d * side)) return x - d * side;
+    }
+    return null;
+  }
+  var FLOWER_ROOM = 2.3;     // times the two flowers' sizes added up; a head is about 2 sizes wide to each side
   function flowerHue(){
     var hs = look().flowerHues || [340, 48, 268, 12, 190];
     return hs[Math.floor(Math.random() * hs.length)] + Math.random() * 16;
@@ -403,9 +419,10 @@
     /* --- ground flowers: grow, bloom, wither, vanish --- */
     if (cfg.flowers){
       if (natFlowers.length < cfg.flowerMax && Math.random() < (0.2 + natVit * 2.5) * dt * 3){
-        natFlowers.push({
-          x: w * (0.04 + Math.random() * 0.92),
-          size: (3 + Math.random() * 4) * k,
+        var fs = (3 + Math.random() * 4) * k, fx = freeGround(w * (0.04 + Math.random() * 0.92), fs, w * 0.2);
+        if (fx !== null) natFlowers.push({
+          x: fx,
+          size: fs,
           hue: flowerHue(),
           type: Math.floor(Math.random() * 3),
           petals: 5 + Math.floor(Math.random() * 3),
@@ -470,9 +487,11 @@
         vr: (Math.random() - 0.5) * 2.6, fade: 1
       });
     }
-    if (cfg.flowers){
+    // beside the last one if the spot is taken; with no room within reach, no flower
+    var ts = (4 + Math.random() * 4) * k, tx = cfg.flowers ? freeGround(x, ts, 160 * k) : null;
+    if (tx !== null){
       natFlowers.push({
-        x: x, size: (4 + Math.random() * 4) * k,
+        x: tx, size: ts,
         hue: flowerHue(),
         type: Math.floor(Math.random() * 3), petals: 5 + Math.floor(Math.random() * 3),
         rot: Math.random() * 6.283, bend: (Math.random() - 0.5) * 0.8,
@@ -483,7 +502,8 @@
 
   Can.addResizeHook(function(){ natFlowers = []; });
 
-  App.modes.register('nature', { draw: drawNature, paintBG: paintBG, bgColors: bgColors, onTap: onTap, fx: 0.35,
+  // probe: read by checks in the browser, never by the app
+  App.modes.register('nature', { probe: function(){ return { flowers: natFlowers }; }, draw: drawNature, paintBG: paintBG, bgColors: bgColors, onTap: onTap, fx: 0.35,
                                  reset: function(){ fireflies = []; } });
 
   App.cfg.registerDefaults('nature', {

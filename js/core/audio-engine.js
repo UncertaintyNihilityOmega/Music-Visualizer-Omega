@@ -81,6 +81,7 @@
     var v = Aud.muted ? 0 : Aud.volume;
     if (volumeNode) volumeNode.gain.value = v * v;   // squared: equal slider steps sound like equal steps
     else S.audio.volume = v;                         // before the first play there is no graph yet
+    if (touchVolume) touchVolume.gain.value = v * v;
     S.plainAudio.volume = v * v;                     // the plain player has no gain node: set it directly
   }
   Aud.setVolume = function(v){ Aud.volume = Math.max(0, Math.min(1, v)); applyVolume(); };
@@ -252,6 +253,19 @@
   });
   // where the piano voices join the sound: after the analysers, before the volume
   Aud.speakers = function(){ ensureAudioGraph(); return volumeNode; };
+  // where touched piano keys go: an engine of its own that a paused song does not stop (piano-voice.js). It
+  // follows the volume, and is never analysed.
+  var touchCtx = null, touchVolume = null;
+  Aud.touchSpeakers = function(){
+    if (!touchCtx){
+      touchCtx = new (window.AudioContext || window.webkitAudioContext)();
+      touchVolume = touchCtx.createGain();
+      touchVolume.connect(touchCtx.destination);
+      applyVolume();
+    }
+    if (touchCtx.state !== 'running' && touchCtx.state !== 'closed'){ var p = touchCtx.resume(); if (p && p.catch) p.catch(function(){}); }
+    return touchVolume;
+  };
 
   /* ---------- Microphone ---------- */
   Aud.micSupported = function(){

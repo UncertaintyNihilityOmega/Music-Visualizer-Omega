@@ -145,6 +145,35 @@
     }
   }
 
+  // Upright bars as plain rectangles, all in the current fill: x, y, width, height one after another. One path of
+  // hundreds of bars with a blurred shadow took 40 ms a frame at 1920 x 1080 on an Intel graphics chip. The glow is
+  // the same bars drawn on a picture an eighth of the size and stretched, which blurs it for nothing.
+  var bars = [], glowCv = null;
+  Can.onLost(function(){ glowCv = null; });
+  function paintBars(lk, w, h, k){
+    var amt = Cfg.CFG.basic.glow * Cfg.CFG.look.glow, i, fill = ctx.fillStyle;
+    if (amt > 0.01){
+      var gw = Math.ceil(w / (8 * k)), gh = Math.ceil(h / (8 * k)), q = gw / w, r = gh / h;
+      if (!glowCv || glowCv.width !== gw || glowCv.height !== gh) glowCv = Can.surface(gw, gh);
+      var g = glowCv.getContext('2d');
+      g.clearRect(0, 0, gw, gh);
+      g.fillStyle = lk.c2;
+      for (i = 0; i < bars.length; i += 4) g.fillRect(bars[i] * q - 0.4, bars[i + 1] * r - 0.4, bars[i + 2] * q + 0.8, bars[i + 3] * r + 0.8);
+      ctx.globalAlpha = Math.min(1, (0.45 + A.punch * 0.9) * Math.min(1, amt * 2));
+      ctx.drawImage(glowCv, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+    }
+    for (i = 0; i < bars.length; i += 4) ctx.fillRect(bars[i], bars[i + 1], bars[i + 2], bars[i + 3]);
+    // louder passages brighten the bars a little (as loudWash does for the other layouts)
+    var a = A.drive * Cfg.CFG.basic.loudTint * 0.3;
+    if (a >= 0.01){
+      ctx.fillStyle = lk.dark ? 'rgba(255,255,255,' + a.toFixed(3) + ')' : U.rgba(U.hexRGB(lk.c2), (a * 1.3).toFixed(3));
+      for (i = 0; i < bars.length; i += 4) ctx.fillRect(bars[i], bars[i + 1], bars[i + 2], bars[i + 3]);
+      ctx.fillStyle = fill;
+    }
+    bars.length = 0;
+  }
+
   // Bars brighten a little as the passage gets louder: the path just filled
   // is filled again with a thin wash (white on dark themes, the middle
   // colour on light ones). Nothing happens in a calm passage.
@@ -274,8 +303,7 @@
       var floor = h * 0.84, maxH = floor * 0.9, barW = w / count, bw = Math.max(1, barW * 0.72);
       var cell = Math.max(8 * k, bw);
       ctx.fillStyle = fillFor(lk, w, h);
-      if (!glyphs){ glowOn(lk, k); ctx.beginPath(); }
-      else if (!lk.dark){
+      if (glyphs && !lk.dark){
         // glyphs standing on a light picture: a stem in the bar colour (contrast 4.8 : 1 on Solarpunk's cream) under each, so a bar reads from far away
         ctx.strokeStyle = lk.c1;
         ctx.globalAlpha = 0.85;
@@ -297,9 +325,9 @@
         barH = Math.max(1.5 * k, v * maxH);
         var x = i * barW + (barW - bw) / 2;
         if (glyphs) glyphBar(lk, i, x, floor, bw, barH, -1, cell);
-        else ctx.rect(x, floor - barH, bw, barH);
+        else bars.push(x, floor - barH, bw, barH);
       }
-      if (!glyphs){ ctx.fill(); loudWash(lk); ctx.shadowBlur = 0; }
+      if (!glyphs) paintBars(lk, w, h, k);
       // reflection
       ctx.save();
       ctx.globalAlpha = 0.18;
@@ -339,7 +367,6 @@
       var maxH2 = cy * 0.86, barW2 = cx / barCount, gap = barW2 * 0.26, bw2 = Math.max(1, barW2 - gap);
       var cell2 = Math.max(8 * k, bw2);
       ctx.fillStyle = fillFor(lk, w, h);
-      if (!glyphs){ glowOn(lk, k); ctx.beginPath(); }   // every bar in one path = one fill, one shadow pass
       for (i = 0; i < barCount; i++){
         barH = Math.max(1.5 * k, vals[i] * maxH2);
         var xR = cx + i * barW2, xL = cx - (i + 1) * barW2;
@@ -349,13 +376,10 @@
           glyphBar(lk, i + 50, xL, cy, bw2, barH, -1, cell2);
           glyphBar(lk, i + 50, xL, cy, bw2, barH, 1, cell2);
         } else {
-          ctx.rect(xR, cy - barH, bw2, barH);
-          ctx.rect(xR, cy, bw2, barH);
-          ctx.rect(xL, cy - barH, bw2, barH);
-          ctx.rect(xL, cy, bw2, barH);
+          bars.push(xR, cy - barH, bw2, barH * 2, xL, cy - barH, bw2, barH * 2);
         }
       }
-      if (!glyphs){ ctx.fill(); loudWash(lk); ctx.shadowBlur = 0; }
+      if (!glyphs) paintBars(lk, w, h, k);
       if (cfg.peaks && !glyphs){
         ctx.beginPath();
         for (var p = 0; p < barCount; p++){

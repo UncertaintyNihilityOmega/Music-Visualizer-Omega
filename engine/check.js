@@ -362,10 +362,12 @@ before('js/core/icons.js', 'js/pages/pages-mount.js', 'the page tabs get their i
   if (!/else if \(Aud\.songOff\) applySongOff\(false\)/.test(eng)) err('audio-engine.js: the song must come back when no mode asks for it to be off (Aud.frame)');
   if (!/document\.hidden\)\{ songOffTTL = 0; applySongOff\(false\)/.test(eng)) err('audio-engine.js: the song must come back at once when the page is hidden');
   if (/analyser|Analyser|destination/.test(pv.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))) err('piano-voice.js: the piano must go only to Aud.speakers() (the volume node), never to an analyser or straight out');
-  if (!/Aud\.onSongBack = V\.stopAll/.test(pv)) err('piano-voice.js: piano notes on their way must stop when the song comes back (Aud.onSongBack)');
+  if (!/Aud\.onSongBack = App\.pianoVoice\.stopAll/.test(pv)) err('piano-voice.js: piano notes on their way must stop when the song comes back (Aud.onSongBack)');
   // the user, 2026-11-19: "I cannot play the black keys" (a tap only looked at white keys)
   if (!/function keyAt\([\s\S]{0,400}pianoKeys\.black/.test(pm) || !/var key = keyAt\(x, y\)/.test(pm)) err('mode-piano.js: a tap must find black keys first (keyAt looks at pianoKeys.black), or black keys cannot be played');
   if (!/Aud\.source !== 'mic'/.test(pm) ||!/App\.pianoVoice\.stopAll\(\)/.test(pm)) err('mode-piano.js: no piano sound with the microphone, and every note on its way stops when the falling notes are dropped');
+  // item 47: a touched key plays while the song is paused, so it needs the engine a pause does not stop
+  if (!/var Voice = App\.pianoTouch/.test(pm) || !/App\.pianoTouch = make\(function\(\)\{ return Aud\.touchSpeakers\(\)/.test(pv)) err('mode-piano.js: touched keys must play on App.pianoTouch (its own sound engine), or a paused song silences them');
   const off = walk('js/modes', '.js').concat(walk('js/games', '.js'), walk('js/pages', '.js'), walk('js/player', '.js')).filter(f => /Aud\.askSongOff\(/.test(read(f)));
   if (off.join() !== 'js/modes/mode-piano.js') err('only Piano may keep the song off the speakers (Aud.askSongOff); found in: ' + off.join(', '));
   before('js/core/audio-engine.js', 'js/core/piano-voice.js', 'the piano joins the engine\'s sound');
@@ -427,6 +429,14 @@ before('js/core/icons.js', 'js/pages/pages-mount.js', 'the page tabs get their i
   for (const f of ['js/modes/mode-rain.js', 'js/modes/mode-ice.js']) if (!/flashAllowed\(\)/.test(read(f))) err(`${f}: its flash over the whole picture must ask App.fx.flashAllowed()`);
   if (!/S\.audio\.pause\(\);\s*S\.plainAudio\.pause\(\);\s*Aud\.source = 'mic'/.test(eng) || !/addEventListener\('play', function\(\)\{ Aud\.stopMic\(\)/.test(eng)) err('audio-engine.js: music and the microphone must never run together');
   if (/lets the active code choose|Some words change how/.test(st + read('js/pages/page-settings.js'))) err('settings: two descriptions the user asked to delete are back');
+}
+
+/* 9f. modes the user found wrong (2026-12-30) */
+{
+  const ice = read('js/modes/mode-ice.js'), aq = read('js/modes/mode-aqua.js'), na = read('js/modes/mode-nature.js');
+  if (!/function crackPicture/.test(ice) || !/ctx\.drawImage\(im\.pic/.test(ice)) err('mode-ice.js: a crack must be painted once (crackPicture) and copied, not stroked every frame (50 ms a frame in fullscreen)');
+  if (/if \(scatter\)\{[^}]*scx/.test(aq)) err('mode-aqua.js: a kick must not push every fish away from one point (they gather at the sides)');
+  if ((na.match(/natFlowers\.push\(/g) || []).length !== (na.match(/= freeGround\(|\? freeGround\(/g) || []).length) err('mode-nature.js: every new flower needs free ground (freeGround), or they stack');
 }
 
 /* 9c. the screen stays on while music plays (ROADMAP item 22): on by default, let go on pause and when the

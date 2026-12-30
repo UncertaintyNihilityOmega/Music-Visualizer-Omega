@@ -96,39 +96,50 @@
         }
         if (cx < -20 * k || cx > w + 20 * k || cy < -20 * k || cy > h + 20 * k) break;
       }
-      lines.push({ p: pts, d0: startD, len: d, w: width });
+      lines.push({ p: pts, gen: gen });
     }
 
     for (var i = 0; i < spokes; i++){
       grow(x, y, baseAng + (i / spokes) * 6.283 + (Math.random() - 0.5) * 0.55,
            maxLen * (0.45 + Math.random() * 0.85), 0, (1.1 + power * 1.9) * cfg.width, 0);
     }
-    var total = 1;
-    for (var j = 0; j < lines.length; j++) total = Math.max(total, lines[j].d0 + lines[j].len);
+    // widths go by generation only, so each generation is one path and one stroke (see crackPicture)
+    var w0 = (1.1 + power * 1.9) * cfg.width;
     return {
-      x: x, y: y, lines: lines, total: total, power: power,
+      x: x, y: y, lines: lines, pic: null, power: power, widths: [w0, w0 * 0.55, w0 * 0.3025],
       age: 0, life: cfg.life * (0.75 + Math.random() * 0.5), open: cfg.open, prog: 0, flash: 1
     };
   }
-  function strokeCrack(ln, avail, k, widthMul){
-    if (avail <= 0) return;
-    var p = ln.p;
-    ctx.beginPath();
-    ctx.moveTo(p[0], p[1]);
-    var acc = 0;
-    for (var i = 2; i < p.length; i += 2){
-      var dx = p[i] - p[i - 2], dy = p[i + 1] - p[i - 1];
-      var seg = Math.sqrt(dx * dx + dy * dy);
-      if (acc + seg <= avail){ ctx.lineTo(p[i], p[i + 1]); acc += seg; }
-      else {
-        var f = (avail - acc) / seg;
-        if (f > 0) ctx.lineTo(p[i - 2] + dx * f, p[i - 1] + dy * f);
-        break;
+  // A crack never changes shape, only how far it has opened. So it is painted once, whole, into a picture of its own
+  // (glow and core, one path per generation: trunk, branch, twig), and each frame copies the part inside a box
+  // that grows and shrinks. Stroking every line again each frame cost 50 ms a frame at 1920 x 1080 on an Intel
+  // graphics chip (the user, 2026-12-30: "so much lag in full-screen"); a copy costs a fraction of a millisecond.
+  function crackPicture(im, k, core, glow){
+    var r = 0, paths = [null, null, null], n, i;
+    for (n = 0; n < im.lines.length; n++){
+      var ln = im.lines[n], p = ln.p, path = paths[ln.gen] || (paths[ln.gen] = new Path2D());
+      path.moveTo(p[0], p[1]);
+      for (i = 2; i < p.length; i += 2) path.lineTo(p[i], p[i + 1]);
+      for (i = 0; i < p.length; i += 2) r = Math.max(r, Math.abs(p[i] - im.x), Math.abs(p[i + 1] - im.y));
+    }
+    im.reach = r;
+    var pad = 6 * k, w = canvas.width, h = canvas.height;
+    // only the part on the screen is kept
+    var x0 = Math.floor(Math.max(0, im.x - r - pad)), y0 = Math.floor(Math.max(0, im.y - r - pad));
+    var x1 = Math.ceil(Math.min(w, im.x + r + pad)), y1 = Math.ceil(Math.min(h, im.y + r + pad));
+    var cv = Can.surface(Math.max(1, x1 - x0), Math.max(1, y1 - y0)), c = cv.getContext('2d');
+    c.translate(-x0, -y0);
+    c.lineCap = c.lineJoin = 'round';
+    for (var pass = 0; pass < 2; pass++){
+      c.strokeStyle = pass ? U.rgba(core, 0.85) : U.rgba(glow, 0.28);
+      for (var g = 0; g < 3; g++) if (paths[g]){
+        c.lineWidth = Math.max(0.4 * k, im.widths[g] * k * (pass ? 1 : 3.2));
+        c.stroke(paths[g]);
       }
     }
-    ctx.lineWidth = Math.max(0.4 * k, ln.w * k * widthMul);
-    ctx.stroke();
+    im.pic = cv; im.px = x0; im.py = y0;
   }
+  Can.onLost(function(){ for (var i = 0; i < iceImpacts.length; i++) iceImpacts[i].pic = null; });
   function drawIce(){
     var w = canvas.width, h = canvas.height, k = Can.dpr(), dt = A.dt, cfg = Cfg.CFG.ice;
     Can.backdrop(1);
@@ -227,13 +238,16 @@
       im.flash = Math.max(0, im.flash - dt * 3.2);
 
       var fade = U.clamp01(im.prog * 1.6);
-      var reveal = im.prog * im.total * midReach;
-      var lns = im.lines;
-
-      ctx.strokeStyle = U.rgba(glow, (0.08 + fade * 0.2).toFixed(3));
-      for (var l1 = 0; l1 < lns.length; l1++) strokeCrack(lns[l1], Math.min(reveal - lns[l1].d0, lns[l1].len), k, 3.2);
-      ctx.strokeStyle = U.rgba(core, (0.25 + fade * 0.6).toFixed(3));
-      for (var l2 = 0; l2 < lns.length; l2++) strokeCrack(lns[l2], Math.min(reveal - lns[l2].d0, lns[l2].len), k, 1);
+      if (!im.pic) crackPicture(im, k, core, glow);
+      // a box, not a circle: on lines this thin the difference cannot be seen, and a round clip doubled the cost
+      var rv = im.prog * im.reach * midReach;
+      var sx = Math.max(0, Math.floor(im.x - rv - im.px)), sy = Math.max(0, Math.floor(im.y - rv - im.py));
+      var sw = Math.min(im.pic.width, Math.ceil(im.x + rv - im.px)) - sx, sh = Math.min(im.pic.height, Math.ceil(im.y + rv - im.py)) - sy;
+      if (sw > 0 && sh > 0){
+        ctx.globalAlpha = 0.29 + fade * 0.71;
+        ctx.drawImage(im.pic, sx, sy, sw, sh, im.px + sx, im.py + sy, sw, sh);
+        ctx.globalAlpha = 1;
+      }
 
       var cr = (6 + im.power * 24) * k * im.prog;
       if (cr > 0.5){

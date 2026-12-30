@@ -25,7 +25,11 @@
 (function(){
   'use strict';
   var Aud = App.audio;
-  var V = App.pianoVoice = {};
+  // Two pianos: one plays the notes found in the song, in the song's own sound engine (so they land on time);
+  // the other plays touched keys in an engine of its own, because a paused song stops the first engine to hold
+  // the sound still on its way ("Late sound" in audio-engine.js), and the keys must play then too (item 47).
+  function make(speakers){
+  var V = {};
   var MAX = 24;
   var ctxRef = null, bus = null, noiseBuf = null, waves = {};
   var voices = [];
@@ -36,8 +40,9 @@
   V.ringTime = ringTime;
 
   function setup(){
-    var ctx = Aud.audioCtx;
-    if (!ctx) return null;
+    var out = speakers();
+    if (!out) return null;
+    var ctx = out.context;
     if (ctxRef === ctx) return ctx;
     ctxRef = ctx;
     waves = {};
@@ -51,7 +56,7 @@
     bus = ctx.createGain();
     bus.gain.value = 0.6;
     bus.connect(comp);
-    comp.connect(Aud.speakers());
+    comp.connect(out);
     // 80 ms of noise for the hammer
     noiseBuf = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.08), ctx.sampleRate);
     var d = noiseBuf.getChannelData(0);
@@ -180,6 +185,11 @@
              bus: bus };
   };
 
+  return V;
+  }
+
+  App.pianoVoice = make(function(){ return Aud.speakers(); });
+  App.pianoTouch = make(function(){ return Aud.touchSpeakers(); });
   // another mode came on, or the page was hidden: the song is back, the piano stops
-  Aud.onSongBack = V.stopAll;
+  Aud.onSongBack = App.pianoVoice.stopAll;
 })();
