@@ -201,8 +201,10 @@
     if (boltFlash > 0){
       boltFlash = Math.max(0, boltFlash - dt * 3.4);
       var bc = U.hexRGB(L.bolt || '#FFFAE1');
-      ctx.fillStyle = U.rgba(bc, (boltFlash * 0.32).toFixed(3));
-      ctx.fillRect(0, 0, w, h);
+      if (App.fx.flashAllowed()){
+        ctx.fillStyle = U.rgba(bc, (boltFlash * 0.32).toFixed(3));
+        ctx.fillRect(0, 0, w, h);
+      }
       if (bolt && bolt.length >= 4){
         ctx.strokeStyle = U.rgba(bc, (boltFlash * 0.95).toFixed(3));
         ctx.shadowColor = L.bolt || '#FFFAE1';

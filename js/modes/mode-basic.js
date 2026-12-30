@@ -63,7 +63,7 @@
     var px = Math.max(4, Math.round(cell)), key = ch + '|' + color + '|' + px, sp = cellSprites[key];
     if (sp) return sp;
     if (Object.keys(cellSprites).length > 60) cellSprites = {};
-    sp = document.createElement('canvas');
+    sp = Can.surface();
     sp.width = sp.height = px;
     var c = sp.getContext('2d');
     c.imageSmoothingQuality = 'high';
@@ -84,7 +84,7 @@
     var col = columns[key];
     if (col) return col;
     if (columnCount > 1200){ columns = {}; columnCount = 0; }
-    col = document.createElement('canvas');
+    col = Can.surface();
     col.width = px; col.height = n * px;
     var c = col.getContext('2d');
     for (var j = 0; j < n; j++){
@@ -449,6 +449,7 @@
     }
   }
 
+  Can.onLost(function(){ columns = {}; columnCount = 0; cellSprites = {}; });
   function reset(){ vals = null; barGradient = null; gradKey = ''; columns = {}; columnCount = 0; cellSprites = {}; }
   App.canvas.addResizeHook(reset);
 

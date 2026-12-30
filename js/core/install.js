@@ -29,20 +29,32 @@
     }
   }
 
+  // Installed: this window is the app itself (whatever kind of window it opened in), or the browser has just
+  // said so. Chrome moves the page into the app's window without loading it again, so the change is listened to
+  // (the user, 2026-12-30: the button stayed for a while after installing).
+  var KINDS = ['standalone', 'minimal-ui', 'window-controls-overlay'], justInstalled = false;
   I.installed = function(){
-    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    return justInstalled || navigator.standalone === true || KINDS.some(function(d){
+      return window.matchMedia && window.matchMedia('(display-mode: ' + d + ')').matches;
+    });
   };
+  if (window.matchMedia) KINDS.forEach(function(d){
+    var q = window.matchMedia('(display-mode: ' + d + ')');
+    if (q.addEventListener) q.addEventListener('change', changed);
+  });
   function changed(){ if (I.onChange) I.onChange(); }
 
   window.addEventListener('beforeinstallprompt', function(e){
     e.preventDefault();          // keep it for our own button
     promptEvent = e;
+    justInstalled = false;       // the browser offers it again: it is not installed (any more)
     I.canPrompt = true;
     changed();
   });
   window.addEventListener('appinstalled', function(){
     promptEvent = null;
     I.canPrompt = false;
+    justInstalled = true;
     changed();
   });
 

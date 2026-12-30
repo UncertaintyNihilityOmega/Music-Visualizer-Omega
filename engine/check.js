@@ -403,6 +403,32 @@ before('js/core/icons.js', 'js/pages/pages-mount.js', 'the page tabs get their i
   if (!/hooks\[id\] = hooks\[id\] \|\| \[\]/.test(read('js/core/settings.js'))) err('settings.js: a settings group must be able to have several listeners (onGroupChange)');
 }
 
+/* 9d. drawings kept in canvases of their own (ROADMAP item 40): the browser empties them when the graphics card
+       restarts, so each one is made by Can.surface and its file forgets it in Can.onLost */
+{
+  for (const f of walk('js', '.js')){
+    const t = read(f);
+    if (/createElement\('canvas'\)|new OffscreenCanvas/.test(t) && f !== 'js/core/canvas-core.js') err(`${f}: makes a canvas by hand; use App.canvas.surface(), or it stays blank after the graphics card loses it`);
+    if (/\.surface\(/.test(t) && !/\.onLost\(/.test(t)) err(`${f}: keeps drawings (surface) but never forgets lost ones (App.canvas.onLost)`);
+  }
+  const cc = read('js/core/canvas-core.js');
+  if (!/'contextlost', lost/.test(cc) || !/'contextrestored', lost/.test(cc)) err('canvas-core.js: contextlost and contextrestored must both forget the kept drawings');
+}
+
+/* 9e. asking first, descriptions, flashes, music or microphone (ROADMAP items 36, 37, 41; the user, 2026-12-30) */
+{
+  const pm = read('js/pages/page-music.js'), st = read('js/core/settings.js'), sb = read('js/tools/tool-sandbox.js'), eng = read('js/core/audio-engine.js');
+  for (const m of pm.matchAll(/Lib\.forget\(/g)) if (!/dialog\.ask\(/.test(pm.slice(Math.max(0, m.index - 700), m.index))) err('page-music.js: forgetting songs or deleting copies must ask first (App.dialog.ask)');
+  if (!/dialog\.ask\([^\n]*\n[^\n]*\n\s*C\.resetAll\(\)/.test(st)) err('settings.js: "Reset everything" must ask first');
+  if (!/dialog\.ask\([^\n]*clearAll\(\)/.test(sb)) err('tool-sandbox.js: Clear must ask first');
+  if (!/dialog\.offer\(/.test(pm)) err('page-music.js: songs waiting for Reconnect must be offered on top of the page at the start');
+  if (/err\.message\)/.test(pm.replace(/say\(err\.message, true\)/g, ''))) err('page-music.js: an error must be said with say(words, true), or "Show descriptions" off hides it');
+  if (!/texts: true/.test(read('js/core/canvas-core.js')) || !/flash: true/.test(read('js/core/canvas-core.js'))) err('canvas-core.js: descriptions and flashes must be on by default');
+  for (const f of ['js/modes/mode-rain.js', 'js/modes/mode-ice.js']) if (!/flashAllowed\(\)/.test(read(f))) err(`${f}: its flash over the whole picture must ask App.fx.flashAllowed()`);
+  if (!/S\.audio\.pause\(\);\s*S\.plainAudio\.pause\(\);\s*Aud\.source = 'mic'/.test(eng) || !/addEventListener\('play', function\(\)\{ Aud\.stopMic\(\)/.test(eng)) err('audio-engine.js: music and the microphone must never run together');
+  if (/lets the active code choose|Some words change how/.test(st + read('js/pages/page-settings.js'))) err('settings: two descriptions the user asked to delete are back');
+}
+
 /* 9c. the screen stays on while music plays (ROADMAP item 22): on by default, let go on pause and when the
        page is hidden, so a paused app never keeps a phone's screen burning */
 {

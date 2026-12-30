@@ -10,7 +10,6 @@ App.pages.define('settings', {
     '<div class="card layout-card" id="layoutCard" hidden>' +
       '<div class="settings-head"><span id="layoutTitle">Layout</span></div>' +
       '<div class="tabs layout-tabs" id="layoutBar" role="tablist"></div>' +
-      '<p class="url-hint" id="layoutHint"></p>' +
     '</div>' +
     '<div class="card">' +
       '<div class="settings-head"><span>Code</span></div>' +
@@ -18,7 +17,7 @@ App.pages.define('settings', {
         '<input type="text" id="codeInput" placeholder="Type a word…" aria-label="Theme code" spellcheck="false" autocapitalize="off">' +
         '<button type="submit">Enter</button>' +
       '</form>' +
-      '<p class="url-hint" id="codeNote" aria-live="polite">Some words change how the whole app looks.</p>' +
+      '<p class="url-hint" id="codeNote" aria-live="polite"></p>' +
       '<div class="source-row" id="themeChips"></div>' +
     '</div>' +
     '<div class="card settings-card" id="settingsPanel">' +

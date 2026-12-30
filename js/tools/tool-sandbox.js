@@ -181,7 +181,7 @@
       if (y < minY) minY = y; if (y > maxY) maxY = y;
     }
     var scale = 10, w = maxX - minX + 1, h = maxY - minY + 1;
-    var off = document.createElement('canvas');
+    var off = Can.surface();
     off.width = w * scale; off.height = h * scale;
     var octx = off.getContext('2d');
     for (var j = 0; j < keys.length; j++){
@@ -279,12 +279,13 @@
   // kept by colour and size (the grid, the palette and the dragged block each use their own size; one
   // cache per size rebuilt them every frame: 13.7 ms a frame instead of about 2)
   var blockCache = {}, blockCount = 0;
+  Can.onLost(function(){ blockCache = {}; blockCount = 0; });
   function blockSprite(idx, px){
     px = Math.max(3, Math.round(px));
     var key = idx + '|' + px;
     if (blockCache[key]) return blockCache[key];
     if (++blockCount > 260){ blockCache = {}; blockCount = 1; }   // zooming makes new sizes: keep it small
-    var cv = document.createElement('canvas');
+    var cv = Can.surface();
     cv.width = cv.height = px;
     var x = cv.getContext('2d'), e = Math.max(1, Math.round(px * 0.15));
     x.fillStyle = PALETTE[idx];
@@ -491,7 +492,7 @@
       if (pt.x >= b.exportBtn.x){
         if (pt.y < b.fitBtn.y) exportPNG();
         else if (pt.y < b.clearBtn.y) fitZoom(w, h, k);
-        else clearAll();
+        else App.dialog.ask({ title: 'Clear the drawing?', yes: 'Clear', text: 'Every block is taken off the picture. This cannot be undone.' }).then(function(ok){ if (ok) clearAll(); });
       }
       return;
     }

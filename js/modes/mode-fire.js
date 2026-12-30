@@ -73,7 +73,7 @@
   var FLAME_LEAN = 0.22;     // how far the tongues and embers lean to the hot colour at full heat
 
   function makeGlowSprite(rgb){
-    var s = document.createElement('canvas');
+    var s = Can.surface();
     s.width = s.height = 64;
     var c = s.getContext('2d');
     var g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -215,6 +215,7 @@
     ctx.stroke();
   }
 
+  Can.onLost(function(){ spriteKey = ''; });
   function drawFire(){
     var w = canvas.width, h = canvas.height, k = Can.dpr(), dt = A.dt, cfg = Cfg.CFG.fire;
     var mo = Cfg.CFG.look.motion;

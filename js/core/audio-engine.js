@@ -275,6 +275,9 @@
         try { mediaNode.disconnect(Aud.analyser); mediaNode.disconnect(Aud.pitchAnalyser); } catch (e) {}
         micNode.connect(Aud.analyser);
         micNode.connect(Aud.pitchAnalyser);
+        // one or the other: the song stops when the microphone starts, and starting a song ends the microphone
+        S.audio.pause();
+        S.plainAudio.pause();
         Aud.source = 'mic';
         An.reset();
         stream.getAudioTracks().forEach(function(tr){ tr.addEventListener('ended', function(){ Aud.stopMic(); }); });
@@ -297,6 +300,7 @@
     An.reset();
     if (Aud.onSourceChange) Aud.onSourceChange('file');
   };
+  [S.audio, S.plainAudio].forEach(function(el){ el.addEventListener('play', function(){ Aud.stopMic(); }); });
   // true while real sound is reaching the analysers
   Aud.isLive = function(){
     if (!Aud.analyser) return false;

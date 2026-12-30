@@ -66,14 +66,21 @@
     P.rebuildOrder();
   });
   var repeatModes = ['none', 'all', 'one'];
-  S.repeatBtn.addEventListener('click', function(){
-    var idx = repeatModes.indexOf(S.repeatMode);
-    S.repeatMode = repeatModes[(idx + 1) % repeatModes.length];
-    S.repeatBtn.classList.toggle('active', S.repeatMode !== 'none');
-    S.repeatBtn.classList.toggle('one', S.repeatMode === 'one');   // the icon gains a small "1"
+  function setRepeat(mode){
+    S.repeatMode = mode;
+    S.repeatBtn.classList.toggle('active', mode !== 'none');
+    S.repeatBtn.classList.toggle('one', mode === 'one');   // the icon gains a small "1"
     P.applyLoop();
-    S.repeatBtn.title = S.repeatMode === 'none' ? 'Repeat off' : (S.repeatMode === 'all' ? 'Repeat all' : 'Repeat one');
+    var words = mode === 'none' ? 'Repeat off' : (mode === 'all' ? 'Repeat all' : 'Repeat one');
+    S.repeatBtn.title = words;
+    S.repeatBtn.setAttribute('aria-label', words);
+  }
+  S.repeatBtn.addEventListener('click', function(){
+    setRepeat(repeatModes[(repeatModes.indexOf(S.repeatMode) + 1) % repeatModes.length]);
+    try { localStorage.setItem('viz.repeat', S.repeatMode); } catch (e) {}
   });
+  // as it was left last time
+  try { if (repeatModes.indexOf(localStorage.getItem('viz.repeat')) > 0) setRepeat(localStorage.getItem('viz.repeat')); } catch (e) {}
 
   S.seekBar.addEventListener('input', function(){ S.isSeeking = true; });
   S.seekBar.addEventListener('change', function(){

@@ -519,10 +519,11 @@
      quiet passage, tall in a big one); in a fight, a warm ring of sound
      bars round the enemy. Before it: the shared plain game backdrop. */
   var roomCv = null, roomKey = '';
+  App.canvas.onLost(function(){ roomCv = null; });
   function roomImage(w, h, floorY, k){
     var key = w + 'x' + h + '|' + Math.round(floorY);
     if (roomCv && roomKey === key) return roomCv;
-    roomCv = roomCv || document.createElement('canvas');
+    roomCv = roomCv || Can.surface();
     roomCv.width = w; roomCv.height = h; roomKey = key;
     var c = roomCv.getContext('2d');
     var g = c.createLinearGradient(0, 0, 0, h);

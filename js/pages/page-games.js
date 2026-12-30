@@ -10,7 +10,7 @@ App.pages.define('games', {
   html:
     '<div class="card" id="gamesIntro">' +
       '<div class="settings-head"><span>Mini-games</span></div>' +
-      '<p class="page-text">Four games run on the visualiser canvas while your music plays. Your song makes them harder and faster as it gets louder.</p>' +
+      '<p class="page-text desc">Four games run on the visualiser canvas while your music plays. Your song makes them harder and faster as it gets louder.</p>' +
       '<div class="source-row">' +
         '<button type="button" class="pill-btn" data-start="rpg">' + App.icons.label('rpg', 'Undarum') + '</button>' +
         '<button type="button" class="pill-btn" data-start="td">' + App.icons.label('td', 'Artificium') + '</button>' +
@@ -43,7 +43,7 @@ App.pages.define('games', {
       '</div>' +
       '<div id="gridInfo" class="grid-info"></div>' +
       '<div id="shopBody" class="shop-list"></div>' +
-      '<p class="game-help">Click the canvas to play. <b>Artificium</b> (tower defence): buy towers below (or press <b>1</b>–<b>9</b>), then tap a free cell to place them. Waves arrive on a timer and kills pay money. <b>Undarum</b> (survivor): WASD to move, spells cast themselves; pick upgrades by tapping a card or pressing <b>1 2 3</b>. <b>Dungeon of Echoes</b> (cards): tap a path on the dungeon map, then tap a card in your hand (or press number keys) to play it each turn. <b>P</b> pauses, <b>X</b> switches 3x speed on and off. Every item has its own level cap; once everything is maxed, each further level gives +1% damage instead of a hard wall.</p>' +
+      '<p class="game-help desc">Click the canvas to play. <b>Artificium</b> (tower defence): buy towers below (or press <b>1</b>–<b>9</b>), then tap a free cell to place them. Waves arrive on a timer and kills pay money. <b>Undarum</b> (survivor): WASD to move, spells cast themselves; pick upgrades by tapping a card or pressing <b>1 2 3</b>. <b>Dungeon of Echoes</b> (cards): tap a path on the dungeon map, then tap a card in your hand (or press number keys) to play it each turn. <b>P</b> pauses, <b>X</b> switches 3x speed on and off. Every item has its own level cap; once everything is maxed, each further level gives +1% damage instead of a hard wall.</p>' +
       '<div class="saves-title">Save slots</div>' +
       '<div id="savesBody"></div>' +
       '<div class="saves-actions">' +
@@ -57,9 +57,9 @@ App.pages.define('games', {
     '<div class="card">' +
       '<details class="set-group" style="border-top:none">' +
         '<summary>What does difficulty change?</summary>' +
-        '<p class="page-text">Difficulty multiplies six numbers. Nothing else is different: same enemies, same towers and spells, same map.</p>' +
+        '<p class="page-text desc">Difficulty multiplies six numbers. Nothing else is different: same enemies, same towers and spells, same map.</p>' +
         '<div class="table-wrap"><table class="info-table" id="diffTable"></table></div>' +
-        '<p class="page-text" id="diffSummary"></p>' +
+        '<p class="page-text desc" id="diffSummary"></p>' +
       '</details>' +
     '</div>',
 

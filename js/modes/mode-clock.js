@@ -169,7 +169,7 @@
   function glowDot(color){
     var s = dotCache[color];
     if (s) return s;
-    s = document.createElement('canvas');
+    s = Can.surface();
     s.width = s.height = 32;
     var c = s.getContext('2d'), g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
     g.addColorStop(0, rgba(color, 1)); g.addColorStop(0.3, rgba(color, 0.8)); g.addColorStop(1, rgba(color, 0));
@@ -181,7 +181,7 @@
   var rbGlow = null;
   function rainbowGlow(){
     if (rbGlow) return rbGlow;
-    var n = 256, cv = document.createElement('canvas');
+    var n = 256, cv = Can.surface();
     cv.width = cv.height = n;
     var c = cv.getContext('2d');
     if (c.createConicGradient){
@@ -493,7 +493,7 @@
   function dialSprite(R, pal, form, k, pid){
     var key = R.toFixed(1) + '|' + k + '|' + pid;
     if (dialCache && dialKey === key) return dialCache;
-    var half = Math.ceil(R * 1.42), cv = document.createElement('canvas');
+    var half = Math.ceil(R * 1.42), cv = Can.surface();
     cv.width = cv.height = half * 2;
     var c = cv.getContext('2d'), cx = half, cy = half, i, a;
     c.save();
@@ -780,7 +780,7 @@
     c.arc(0, 0, hole, 0, 6.2832, true);
   }
   function gearSprite(g, k, pal){
-    var ro = g.r + TOOTH_ADD * g.mod, half = Math.ceil(ro + 2 * k), cv = document.createElement('canvas');
+    var ro = g.r + TOOTH_ADD * g.mod, half = Math.ceil(ro + 2 * k), cv = Can.surface();
     cv.width = cv.height = half * 2;
     var c = cv.getContext('2d');
     c.translate(half, half);
@@ -883,7 +883,7 @@
     for (y = Math.max(0, Math.floor(ccy - rr)); y <= Math.min(rows - 1, Math.ceil(ccy + rr)); y++)
       for (x = Math.max(0, Math.floor(ccx - rr)); x <= Math.min(cols - 1, Math.ceil(ccx + rr)); x++)
         if ((x + 0.5 - ccx) * (x + 0.5 - ccx) + (y + 0.5 - ccy) * (y + 0.5 - ccy) < rr * rr){ cells[y * cols + x] = 255; free--; }
-    var cv = document.createElement('canvas');
+    var cv = Can.surface();
     cv.width = cols; cv.height = rows;
     var c = cv.getContext('2d'), img = c.createImageData(cols, rows);
     sg = { key: key, cs: cs, cols: cols, rows: rows, cells: cells, free: free, count: 0, cv: cv, c: c, img: img,
@@ -1387,7 +1387,7 @@
   })();
   // a picture of one part: bounds in wing units (x0, y0, x1, y1), the pivot at the origin
   function partSprite(unit, x0, y0, x1, y1, paint){
-    var cv = document.createElement('canvas');
+    var cv = Can.surface();
     cv.width = Math.max(2, Math.ceil((x1 - x0) * unit));
     cv.height = Math.max(2, Math.ceil((y1 - y0) * unit));
     var c = cv.getContext('2d');
@@ -1671,7 +1671,7 @@
   function featherSprite(fill, edge, k){
     var key = fill + edge + k, s = featherCache[key];
     if (s) return s;
-    s = document.createElement('canvas');
+    s = Can.surface();
     s.width = Math.ceil(14 * k); s.height = Math.ceil(5 * k);
     var c = s.getContext('2d');
     c.fillStyle = fill;
@@ -1789,9 +1789,18 @@
              flap: flapAmpNow, vineSway: vineAmpNow, vineReach: vineGrow, gridSpeed: 6 + 120 * gridDrive * gridDrive };
   }
 
-  // in fullscreen a tap on the Sand design is a hand in the sand, not pause (js/core/taps.js)
   // for measuring a nearly full picture without waiting ten minutes (engine/probe.js, by hand)
   function fillSand(f){ if (sg) sandSettle(sg, f, PALETTES[paletteId()].pal); }
+  // every kept drawing is drawn again after the graphics card lost them; the sand keeps its grains
+  Can.onLost(function(){
+    dotCache = {}; conicCache = {}; featherCache = {}; rbGlow = null;
+    dialCache = null; dialKey = ''; gearCache = null; gearKey = ''; wingCache = null; wingKey = '';
+    if (sg){
+      sg.cv = Can.surface(sg.cols, sg.rows);
+      sg.c = sg.cv.getContext('2d');
+      sg.dirty = true;
+    }
+  });
   App.modes.register('clock', { draw: draw, paintBG: paintBG, bgColors: bgColors, onTap: onTap, reset: reset, stats: stats, fillSand: fillSand, fx: 0.4 });
 
   App.cfg.registerDefaults('clock', { style: 'theme', density: 1, glow: 0.6, handSpeed: 1, kickTick: true, chimes: true, digital: true, songRing: true, orbits: true });

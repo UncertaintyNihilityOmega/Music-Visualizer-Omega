@@ -24,7 +24,7 @@ App.pages.define('guide', {
     '<div class="card">' +
       '<div class="settings-head"><span>Live numbers</span><span class="muted" id="meterSrc"></span></div>' +
       '<div class="meters" id="meters"></div>' +
-      '<p class="url-hint">These are the exact values every mode and game is reading at this moment.</p>' +
+      '<p class="url-hint desc">These are the exact values every mode and game is reading at this moment.</p>' +
     '</div>' +
     '<div class="card">' +
       '<div class="settings-head"><span>Keys</span></div>' +
@@ -32,14 +32,21 @@ App.pages.define('guide', {
         '<tr><td><kbd>Space</kbd></td><td>play / pause</td></tr>' +
         '<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>back / forward 5 seconds (with <kbd>Shift</kbd>: previous / next song)</td></tr>' +
         '<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>volume</td></tr>' +
-        '<tr><td><kbd>V</kbd></td><td>next visual</td></tr>' +
+        '<tr><td><kbd>V</kbd></td><td>next visual (hold it: one every half second)</td></tr>' +
         '<tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>jump to a visual (in a game: buy / pick)</td></tr>' +
         '<tr><td><kbd>F</kbd></td><td>fullscreen</td></tr>' +
-        '<tr><td>tap</td><td>in fullscreen, a tap on the picture pauses or plays (in Piano, a tap on the keys plays the key)</td></tr>' +
+        '<tr><td>tap</td><td>every mode answers where you touch the picture (in Piano, a tap on the keys plays the key)</td></tr>' +
         '<tr><td><kbd>S</kbd></td><td>settings</td></tr>' +
         '<tr><td><kbd>M</kbd></td><td>mute</td></tr>' +
         '<tr><td><kbd>P</kbd></td><td>pause a game</td></tr>' +
       '</table></div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<details class="set-group" id="codesGroup" style="border-top:none">' +
+        '<summary>Codes</summary>' +
+        '<p class="page-text desc">Type one of these in Settings, under Code. Each changes the look of the whole app; capitals and spaces do not matter.</p>' +
+        '<div class="table-wrap"><table class="info-table" id="codesTable"></table></div>' +
+      '</details>' +
     '</div>' +
     '<div class="card">' +
       '<div class="settings-head"><span>About</span></div>' +
@@ -50,6 +57,11 @@ App.pages.define('guide', {
   init: function(el){
     var A = App.audio.A, Aud = App.audio;
     document.getElementById('aboutVersion').textContent = 'v' + App.version;
+    // the codes, from the themes themselves, so a new one is listed by itself
+    var T = App.theme, codes = document.getElementById('codesTable');
+    codes.innerHTML = '<tr><th>Look</th><th>Code</th></tr>' + Object.keys(T.THEMES).map(function(id){
+      return '<tr><td>' + App.util.escapeHtml(T.THEMES[id].name) + '</td><td>' + T.THEMES[id].codes.map(function(c){ return '<b>' + App.util.escapeHtml(c) + '</b>'; }).join(' or ') + '</td></tr>';
+    }).join('');
     var names = [
       ['sub', 'Sub bass  20–60 Hz'], ['bass', 'Bass  60–180 Hz'], ['lowMid', 'Low mid  180–500 Hz'],
       ['mid', 'Mid  500–2,000 Hz'], ['high', 'Treble  2–6 kHz'], ['air', 'Air  6–14 kHz'],

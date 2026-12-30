@@ -58,6 +58,8 @@
   F.state = st;
   // one-off effects a mode can ask for
   F.jolt = function(power){ st.shake = Math.max(st.shake, power * weight * App.cfg.CFG.look.fx * (calmMotion ? 0 : 1)); };
+  // "White flashes over the picture" (item 41): a mode with a flash of its own over the whole picture asks here first
+  F.flashAllowed = function(){ return App.cfg.CFG.look.flash !== false; };
   F.flashNow = function(a){ st.flash = Math.max(st.flash, a * (calmMotion ? 0.4 : 1)); };
 
   // w: how much this mode wants of the automatic effects (0 = none)
@@ -80,7 +82,7 @@
   };
   F.end = function(ctx, w, h){
     if (open){ ctx.restore(); open = false; }
-    if (st.flash > 0.004){
+    if (st.flash > 0.004 && F.flashAllowed()){
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, st.flash).toFixed(3) + ')';

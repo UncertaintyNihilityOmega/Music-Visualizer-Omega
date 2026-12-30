@@ -256,8 +256,10 @@
 
     if (iceFlash > 0){
       iceFlash = Math.max(0, iceFlash - dt * 2.6);
-      ctx.fillStyle = U.rgba(glow, (iceFlash * 0.14).toFixed(3));
-      ctx.fillRect(0, 0, w, h);
+      if (App.fx.flashAllowed()){
+        ctx.fillStyle = U.rgba(glow, (iceFlash * 0.14).toFixed(3));
+        ctx.fillRect(0, 0, w, h);
+      }
     }
   }
 

@@ -269,8 +269,6 @@
       });
       bar.appendChild(b);
     });
-    var hint = document.getElementById('layoutHint');
-    if (hint) hint.textContent = opts.indexOf('theme') !== -1 ? '"Theme" lets the active code choose.' : '';
   }
   C.paintLayoutBar = paintLayoutBar;
 
@@ -340,9 +338,12 @@
     var resetAll = document.getElementById('resetAllBtn');
     if (resetAll){
       resetAll.addEventListener('click', function(){
-        C.resetAll();
-        buildPanel();
-        openGroup(App.modes.current);
+        App.dialog.ask({ title: 'Reset everything?', yes: 'Reset', text: 'Every setting of every mode and game goes back to how it was at first. Songs, codes and saved games stay. To keep your settings, export them first.' }).then(function(ok){
+          if (!ok) return;
+          C.resetAll();
+          buildPanel();
+          openGroup(App.modes.current);
+        });
       });
     }
   };

@@ -94,7 +94,10 @@
   /* ---------- the song's name ---------- */
   var tag = document.getElementById('nowPlaying');
   new MutationObserver(wake).observe(tag, { childList: true, characterData: true, subtree: true });   // a new song shows its name
-  function applyLook(){ card.classList.toggle('keep-name', !!App.cfg.CFG.look.keepName); }
+  function applyLook(){
+    card.classList.toggle('keep-name', !!App.cfg.CFG.look.keepName);
+    document.documentElement.classList.toggle('no-desc', !App.cfg.CFG.look.texts);   // "Show descriptions" (item 37)
+  }
   App.cfg.onGroupChange('look', applyLook);
 
   /* ---------- entering and leaving fullscreen (main.js calls this) ---------- */

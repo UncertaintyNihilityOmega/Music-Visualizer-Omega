@@ -298,11 +298,11 @@
     }).then(function(res){
       P.note(res.failed ? 'Kept ' + res.kept + ' copies, then stopped: ' + res.failed
                         : (res.kept ? res.kept + (res.kept === 1 ? ' song is' : ' songs are') + ' now kept inside the app. They will be here next time.'
-                                    : 'These songs were already kept inside the app.'));
+                                    : 'These songs were already kept inside the app.'), !!res.failed);
       if (P.onKept) P.onKept();
     });
   }
-  // words for the note under the buttons on the Music page (page-music.js sets the real one)
+  // words for the note on the Music page (page-music.js sets the real one); always = true for an error
   P.note = function(){};
   // "Add files": the chooser that can remember what is picked, where the browser has one
   P.chooseFiles = function(){
@@ -314,7 +314,7 @@
       P.note(res.failed ? n + (n === 1 ? ' song' : ' songs') + ' added, but not remembered: ' + res.failed
            : !n ? 'Those songs are already in the playlist.'
            : Lib.keepCopies() ? n + (n === 1 ? ' song' : ' songs') + ' added and kept inside the app. They will be here next time.'
-           : n + (n === 1 ? ' song' : ' songs') + ' added and remembered: next time, one tap on "Reconnect" brings ' + (n === 1 ? 'it' : 'them') + ' back.');
+           : n + (n === 1 ? ' song' : ' songs') + ' added and remembered: next time, one tap on "Reconnect" brings ' + (n === 1 ? 'it' : 'them') + ' back.', !!res.failed);
       if (P.onKept) P.onKept();
     }, function(){ fileInput.click(); });      // the chooser failed: the plain file box still works
   };
@@ -333,7 +333,7 @@
   });
   folderLink.addEventListener('click', function(e){
     e.stopPropagation();
-    folderInput.click();
+    P.chooseFolder();        // page-music.js: a folder picked here is remembered
   });
   fileInput.addEventListener('change', function(e){ addFilesToPlaylist(e.target.files); fileInput.value = ''; });
   folderInput.addEventListener('change', function(e){ addFilesToPlaylist(e.target.files); folderInput.value = ''; });
