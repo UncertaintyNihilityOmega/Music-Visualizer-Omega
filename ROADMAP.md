@@ -1,13 +1,10 @@
 # ROADMAP: build queue and current state
 
 ## Now
-- Next: item 32 (v0.9.0), the Reader's findings at phone width; it needs nothing from you. Every other item
-  left waits on you (a look, a listen, a phone check or a decision); see "For the user".
+- The user's plan of 2026-12-30 is in the queue as items 33 to 48; the run of that day works through it.
 - v0.1.0 is tagged. No later snapshot can be tagged yet: v0.2.0 waits on items 22 and 23 (your checks).
 - Built and waiting on you: 22, 23 (v0.2.0); 24, 25 (v0.3.0); 26 piano sound, 29 fish (v0.4.0); 30 Artificium
   balance, D16 (v0.6.0); 16 mini-game looks (v0.8.0).
-- Done in the run of 2026-11-19 (afternoon): 6 song map, 7 "follows" settings, 9 mini-game audit, 20 special
-  modes, 27 piano note icons, 31 Undarum, 11 phone pass (see "Done").
 - v1.0.0 (items 12, 18) comes after every snapshot before it is finished.
 
 ## Rules
@@ -46,6 +43,35 @@
     ask after the tap was used up could be refused); the Music page says to choose "Allow on every visit".
     Page loads with no console errors; the prompt itself cannot be shown in the preview pane.
 
+33. **Controls on the picture** (user plan, 2026-12-30). The control panel under the picture goes. On the picture:
+    top right, one row in this order: ">" toggle, Shuffle, Previous, Play/Pause, Next, Repeat, Fullscreen; under
+    Fullscreen a vertical song-position bar down to just above the modes bar; under Repeat a vertical volume bar
+    of its own length with a drawn icon (not an emoji). The ">" button slides the right side off to the right and
+    the modes bar off the bottom, and is the only button left, at the top right. The song name moves from the
+    bottom bar to the top left and fades with the rest; a setting keeps it visible. The song map on the position
+    bar is off by default, with a setting. A tap in fullscreen no longer pauses (it blocked the touch effects;
+    this ends item 21). Done when: seen at 1280 px and 375 px, windowed and fullscreen, and every button works.
+34. **Bigger picture, one modes bar** (user plan). The mode and game rows and the song name under the picture go;
+    the bar on the picture shows in the window too, the picture is bigger, and the bars fade there as well. Done
+    when: the page tabs are in view on the first screen at 1366 x 768 and 375 x 812.
+35. **Android's "how to leave full screen" message** (user plan, `inspiration/phone-popup.png`) covers the modes
+    bar. Find out whether a page can stop it; if not, keep the bar clear of it. Done when: the facts are in
+    FACTS.md and the bar can be used while the message shows (phone check).
+36. **Music page** (user plan). Drop "Open a music folder" and "Add files" if the drop area does both jobs (a
+    folder picked there must still be remembered). "Install the app" goes away as soon as the app is installed.
+    Music and microphone never play at once. "Delete the copies" and "Forget them" ask first. When songs wait for
+    Reconnect, a box on top of the page offers it for about 8 seconds at every start. Repeat is remembered.
+37. **Descriptions switch** (user plan): a setting, on by default, that hides every explaining text; errors and
+    buttons stay. Remove for good: '"Theme" lets the active code choose.' and 'Some words change how the whole
+    app looks.'
+38. **Guide: codes** (user plan): a closed-by-default part of the Guide that lists every code in the app.
+39. **Keys** (user plan): holding V goes to the next mode every half second, not at key-repeat speed; holding S
+    (or any game key) in a game never scrolls or changes the page, also in fullscreen.
+40. **Black picture and vanishing drawings in the desktop app** (user plan, `inspiration/visual-glitch.png`):
+    now and then the picture goes black and then emoji, icons, clock colours are missing until a restart. Find
+    the cause and fix it. Done when: the cause is reproduced and a check guards the fix.
+41. **Flashing switch** (user plan): one setting that stops the white flash over the picture in every mode.
+
 **v0.3.0: custom modes**
 
 24. **Clock under Ascensus Ad Incertum: speed and wings** (user check). It is laggy: measure ms per frame and
@@ -70,6 +96,13 @@
     pause. 0.55 to 0.7 ms a frame with the picture 95% full. Weak: on a phone a drag on the Sand picture does
     not scroll the page; quiet passages not measured.
 
+42. **Idle animations** (user plan): 20 different ones in Settings, for the user to try and pick the best. Done
+    when: all 20 can be picked, each one looks different, and the user has chosen.
+43. **Nature: flowers keep their distance** (user plan): tapping one spot stacks flowers on each other; a new one
+    needs free ground round it.
+44. **Liquid: more alive** (user plan): it does not answer the microphone, and its two spikes always stay on top.
+    Done when: it moves with a microphone-level signal and the spikes travel round the drop.
+
 **v0.4.0: special modes**
 
 26. **Piano plays piano sounds.** In Piano mode the speakers play real piano notes for the keys the analysis
@@ -92,6 +125,12 @@
     back, a dark pointed head with a ring eye, and the skeleton (spine and three pairs of ribs) showing
     through. Seen at 1280 px and 375 px; 0.6 ms a frame at 1280 px, 1.1 ms at 375 px; still calm when quiet
     (change per frame 1.4) and lively when loud (9.3).
+
+45. **Ice: slow in fullscreen** (user plan). Measure ms per frame at fullscreen size, find the cost, fix it. Done
+    when: under 4 ms a frame at 1920 x 1080 in a loud passage.
+46. **Aquatic: fish gather at the sides** while music plays (user plan; probably pushed there by ripples from the
+    middle). Done when: measured over a loud minute, the middle half of the picture holds about half of the fish.
+47. **Piano: play the keys while the song is paused** (user plan; the "known limit" of item 26).
 
 **v0.5.0: song map** (items 6 and 7 done)
 
@@ -142,6 +181,7 @@
 
 **v1.0.0: release**
 
+48. **The user's pick of idle animation** (item 42) becomes the default; the others stay or go as they say.
 12. **Debug pass and release v1.0.0.** Full routine: self-test, check, songtest, every mode for 10 s with two
     songs and no console errors, every page at 375 px, external links. Then the snapshot steps (CHANGELOG,
     version `1.0.0`, tag). Done when: the tag exists and the published site shows v1.0.0.
