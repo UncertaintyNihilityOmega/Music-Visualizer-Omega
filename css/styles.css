@@ -48,20 +48,86 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   border-left:none; border-right:none;
   padding:16px clamp(16px, 4vw, 40px) 18px;
 }
-canvas{ width:100%; height:clamp(200px, 34vw, 320px); display:block; border-radius:12px; background:var(--bg1); }
-.now-playing{ text-align:center; margin:10px 0 0; font-size:.95rem; color:var(--ink); font-weight:700; min-height:1.3em; overflow-wrap:anywhere; }
-.cors-note{ text-align:center; font-size:.72rem; color:var(--accent2); margin:2px 0 0; min-height:1em; }
+/* The picture fills the first screen but leaves the page tabs in view under it (ROADMAP item 34) */
+.stage{ position:relative; overflow:hidden; border-radius:12px; height:clamp(300px, calc(100vh - 176px), 1000px); background:var(--bg1); }
+#visualizer{ width:100%; height:100%; display:block; touch-action:none; }
+@media (max-aspect-ratio: 1/1){ .stage{ height:clamp(300px, 58vh, 720px); } }
 
-.mode-row{ display:flex; justify-content:center; gap:6px; margin-top:10px; flex-wrap:wrap; align-items:center; }
-/* On the page the games sit on their own row under a divider; in fullscreen
-   the two rows collapse into one line with a vertical rule between them. */
-.game-row{ margin-top:8px; position:relative; padding-top:10px; }
-.game-row::before{
-  content:''; position:absolute; top:0; left:50%; transform:translateX(-50%);
-  width:min(220px,40%); height:1px; background:var(--line);
-}
+/* ---- the controls on the picture (js/player/bars.js): they fade out together ("ui-idle") ---- */
+.viz-card{ --ctl:38px; --gap:6px; --edge:12px; }
+.viz-ui{ position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; pointer-events:none; }
+.song-tag{ position:absolute; z-index:2; top:var(--edge); left:var(--edge); max-width:calc(100% - 7 * (var(--ctl) + var(--gap)) - 3 * var(--edge)); pointer-events:none; transition:opacity .4s; }
+.now-playing{ display:table; max-width:100%; margin:0; padding:8px 14px; border-radius:12px; background:rgba(16,11,28,.55); color:#f2ecff; font-size:.92rem; font-weight:700; overflow-wrap:anywhere; }
+.cors-note{ margin:6px 0 0; padding:6px 12px; border-radius:10px; background:rgba(16,11,28,.72); color:#ffd9f4; font-size:.74rem; max-width:46ch; }
+.cors-note:empty{ display:none; }
+
+.side{ flex:1; min-height:0; display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:var(--edge) var(--edge) 6px; transition:opacity .4s; }
+.side-row, .side-btns{ display:flex; gap:var(--gap); }
+.side-row > *, .side-btns, .side-bars{ transition:transform .35s ease, visibility 0s; }
+.side-bars{ flex:1; min-height:0; display:flex; gap:var(--gap); align-items:flex-start; }
+.ctl, .vbar{ pointer-events:auto; border:1px solid rgba(255,255,255,.2); background:rgba(16,11,28,.62); color:#f2ecff; }
+.ctl{ width:var(--ctl); height:var(--ctl); flex:none; padding:0; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.ctl:hover{ background:rgba(var(--accent-rgb),.5); }
+.ctl .ico, .vbar .ico{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.ico .solid{ fill:currentColor; }
+.ico .one-mark{ display:none; font:700 8px/1 system-ui,sans-serif; fill:currentColor; stroke:none; }
+.toggle.one .ico .one-mark{ display:block; }
+.ctl.toggle.active{ background:rgba(var(--accent-rgb),.6); border-color:var(--accent); }
+.play-btn{ background:linear-gradient(135deg,var(--accent2),var(--accent)); color:var(--on-accent); border-color:transparent; }
+.play-btn:hover{ background:linear-gradient(135deg,var(--accent2),var(--accent)); filter:brightness(1.12); }
+.play-btn .when-playing, .play-btn.playing .when-paused, .viz-fs .when-full, .is-full .viz-fs .when-window{ display:none; }
+.play-btn.playing .when-playing, .is-full .viz-fs .when-full{ display:inline; }
+.play-btn .when-playing{ stroke-width:3.4; }
+
+/* the two upright bars: volume under Repeat, the song's position under Fullscreen */
+.vbar{ width:var(--ctl); border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:8px; padding:9px 0; font-size:.66rem; font-variant-numeric:tabular-nums; }
+.volume-bar{ height:min(170px, 100%); }
+.seek-bar{ height:100%; }
+.vbar input[type=range]{ writing-mode:vertical-lr; flex:1; min-height:0; width:5px; height:auto; margin:0; cursor:pointer; background:rgba(255,255,255,.28); }
+.volume-bar input[type=range]{ direction:rtl; }                       /* louder is up; the song runs downwards */
+.seek-wrap{ position:relative; flex:1; min-height:0; width:100%; display:flex; justify-content:center; }
+.seek-wrap canvas{ position:absolute; top:0; left:50%; width:26px; height:100%; transform:translateX(-50%); pointer-events:none; }
+.seek-wrap input[type=range]{ position:relative; flex:none; height:100%; }
+
+/* the modes bar: one line that slides sideways when it is longer than the picture, centred when it fits */
+.fs-bar{ flex:none; pointer-events:auto; padding:18px 10px 10px; background:linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.62)); transition:opacity .4s, transform .35s ease, margin-bottom .3s ease, visibility 0s; }
+.modes-wrap{ display:flex; align-items:center; gap:5px; width:max-content; max-width:100%; margin:0 auto; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
+.modes-wrap::-webkit-scrollbar{ display:none; }
+.mode-row{ display:inline-flex; align-items:center; gap:5px; flex:none; }
 .mode-sep{ display:inline-block; width:1px; height:22px; background:var(--line); margin:0 5px; }
-.mode-sep.fs-only{ display:none; }
+.fs-bar .mode-sep{ background:rgba(255,255,255,.35); }
+.fs-bar .mode-btn{ flex:none; white-space:nowrap; background:rgba(24,18,40,.72); color:#f2ecff; }
+.fs-bar .mode-btn:hover{ background:rgba(var(--accent-rgb),.5); }
+.fs-bar .mode-btn.active{ background:linear-gradient(135deg,var(--accent2),var(--accent)); color:var(--on-accent); }
+
+/* with a mouse all fifteen fit a 1366 px window */
+@media (pointer:fine) and (max-width:1560px){
+  .fs-bar .mode-btn{ font-size:.7rem; padding:7px 9px; }
+  .modes-wrap, .mode-row{ gap:3px; }
+  .fs-bar .mode-sep{ margin:0 3px; }
+}
+
+/* faded out: nothing can be pressed by accident while it cannot be seen */
+.ui-idle .side, .ui-idle .fs-bar, .ui-idle:not(.keep-name) .song-tag{ opacity:0; }
+.ui-idle .ctl, .ui-idle .vbar, .ui-idle .fs-bar{ pointer-events:none; }
+.viz-card.is-full.ui-idle{ cursor:none; }
+/* put away with ">": the right side slides right, the modes bar slides down, the button alone stays */
+.bars-off .side-btns, .bars-off .side-bars{ transform:translateX(calc(100% + 2 * var(--edge))); visibility:hidden; transition:transform .35s ease, visibility 0s .35s; }
+.bars-off .bars-btn{ transform:translateX(calc(6 * (var(--ctl) + var(--gap)))); }
+.bars-btn .ico{ transition:transform .35s ease; }
+.bars-off .bars-btn .ico{ transform:rotate(180deg); }
+.bars-off .fs-bar{ transform:translateY(110%); visibility:hidden; transition:opacity .4s, transform .35s ease, visibility 0s .35s; }
+.bars-off.ui-idle .side{ opacity:.35; }
+.bars-off.ui-idle .bars-btn{ pointer-events:auto; }
+/* Android's own message lies over the bottom of the picture for a few seconds: stand above it */
+.hint-gap .fs-bar{ margin-bottom:78px; }
+/* a game writes its numbers in the top corners: the name goes to the lower left there */
+.in-game .song-tag{ top:auto; bottom:68px; }
+.in-game.ui-idle .song-tag{ opacity:0; }
+@media (max-width:700px){
+  .viz-card{ --gap:4px; --edge:8px; }
+  .song-tag{ top:calc(var(--edge) + var(--ctl) + 8px); max-width:calc(100% - 2 * var(--ctl) - var(--gap) - 3 * var(--edge)); }
+}
 
 .mode-btn, .pill-btn, .tab-btn{
   border:1px solid var(--line); background:var(--field); color:var(--ink);
@@ -90,51 +156,13 @@ canvas{ width:100%; height:clamp(200px, 34vw, 320px); display:block; border-radi
 .pill-btn[disabled]{ opacity:.4; cursor:not-allowed; }
 .link-btn{ background:none; border:none; color:var(--muted); text-decoration:underline; cursor:pointer; font-size:.74rem; }
 
-#visualizer{ touch-action:none; }
-.viz-fs{
-  position:absolute; top:24px; right:calc(clamp(16px,4vw,40px) + 8px); z-index:2;
-  width:34px; height:34px; border-radius:10px; cursor:pointer;
-  border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.34);
-  color:#fff; font-size:.95rem; line-height:1;
-  transition:background .15s, transform .15s;
-}
-.viz-fs:hover{ background:rgba(0,0,0,.55); transform:scale(1.06); }
-
 /* Fullscreen (main.js sets "is-full": real fullscreen, or the fill-the-window stand-in on an iPhone, which has
-   none for a page element). The picture takes the whole screen. The mode buttons and the song name lie over
-   its lower edge and fade out after a few seconds without a touch ("fs-idle"), like the bar of a video player.
-   Before 2026-11-16 the buttons stood under the picture: on a phone they took a quarter of the screen and the
-   picture overflowed it (the user: "most look bad when made full-screen in the phone"). */
+   none for a page element). The picture takes the whole screen; the controls lie on it as they do in the window. */
 .viz-card.is-full{
   position:fixed; top:0; left:0; right:0; bottom:0; z-index:60; width:auto; height:auto; max-width:none;
   margin:0; padding:0; border:none; border-radius:0; background:#000; overflow:hidden;
 }
-.viz-card.is-full canvas{ position:absolute; top:0; left:0; width:100%; height:100%; border-radius:0; }
-.viz-card.is-full .fs-bar{
-  position:absolute; left:0; right:0; bottom:0; z-index:2; max-height:70%; overflow-y:auto;
-  padding:34px 10px 12px; background:linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.8));
-  transition:opacity .4s;
-}
-.viz-card.is-full .viz-fs{ top:12px; right:12px; transition:opacity .4s, background .15s, transform .15s; }
-.viz-card.is-full.fs-idle .fs-bar, .viz-card.is-full.fs-idle .viz-fs{ opacity:0; pointer-events:none; }
-.viz-card.is-full.fs-idle{ cursor:none; }
-.viz-card.is-full .now-playing{ color:#f2ecff; margin-top:8px; }
-.viz-card.is-full .mode-btn{ background:rgba(24,18,40,.72); color:#f2ecff; }
-.viz-card.is-full .mode-btn.active{ background:linear-gradient(135deg,var(--accent2),var(--accent)); color:var(--on-accent); }
-.viz-card.is-full .mode-btn{ flex:none; white-space:nowrap; }
-/* one line of buttons that slides sideways when it is longer than the screen (a phone), centred when it fits */
-.viz-card.is-full .modes-wrap{ display:flex; flex-wrap:nowrap; align-items:center; gap:6px; width:max-content; max-width:100%; margin:0 auto; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
-.viz-card.is-full .modes-wrap::-webkit-scrollbar{ display:none; }
-.viz-card.is-full .mode-row{ display:inline-flex; flex-wrap:nowrap; flex:none; margin-top:0; }
-.viz-card.is-full .game-row{ margin-top:0; padding-top:0; }
-.viz-card.is-full .game-row::before{ display:none; }
-.viz-card.is-full .mode-sep.fs-only{ display:inline-block; margin:0 8px; }
-/* Fullscreen tap: a pause or play sign in the middle for 0.7 s (taps.js) */
-.tap-sign{ position:absolute; top:50%; left:50%; width:88px; height:88px; margin:-44px 0 0 -44px; border-radius:50%;
-  background:rgba(12,8,24,.55); display:flex; align-items:center; justify-content:center; opacity:0;
-  pointer-events:none; transform:scale(.8); transition:opacity .35s, transform .35s; z-index:3; }
-.tap-sign svg{ width:44px; height:44px; fill:#f2ecff; }
-.tap-sign.show{ opacity:1; transform:scale(1); transition:opacity .08s, transform .08s; }
+.viz-card.is-full .stage{ position:absolute; inset:0; height:auto; border-radius:0; }
 html.viz-fill-on, html.viz-fill-on body{ overflow:hidden; }
 /* iPhone zooms the page when a text box with small letters is tapped; 16px stops that */
 @supports (-webkit-touch-callout:none){
@@ -214,32 +242,13 @@ select option{ color:#16121f; background:#fff; }
 }
 
 @media (prefers-reduced-motion: reduce){
-  .mode-btn, .pill-btn, .tab-btn, .transport button, .viz-fs{ transition:none; }
+  .mode-btn, .pill-btn, .tab-btn, .side-row > *, .side-btns, .side-bars, .fs-bar, .song-tag, .bars-btn .ico{ transition:none; }
 }
 
-/* Transport */
-.transport{ display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:12px; }
-.transport button{ background:none; border:none; cursor:pointer; color:var(--ink); font-size:1.15rem; width:40px; height:40px; border-radius:50%; transition:background .15s, transform .15s; }
-.transport button:hover{ background:rgba(var(--accent-rgb),.18); transform:scale(1.06); }
-.transport .play-btn{ width:54px; height:54px; font-size:1.4rem; background:linear-gradient(135deg,var(--accent2),var(--accent)); color:var(--on-accent); box-shadow:0 8px 16px rgba(var(--accent-rgb),.32); }
-.transport .play-btn:hover{ background:linear-gradient(135deg,var(--accent2),var(--accent)); transform:scale(1.08); }
-.transport .ico{ width:20px; height:20px; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.transport .ico .one-mark{ display:none; font:700 8px/1 system-ui,sans-serif; fill:currentColor; stroke:none; }
-.transport .toggle.one .ico .one-mark{ display:block; }
-.transport .toggle.active{ color:var(--accent2); }
-.transport .toggle.active{ background:rgba(var(--accent-rgb),.3); box-shadow:inset 0 0 0 1px var(--accent); }
-
-.seek-row{ display:flex; align-items:center; gap:8px; font-size:.7rem; color:var(--muted); margin-bottom:10px; font-variant-numeric:tabular-nums; }
-.seek-row span{ min-width:34px; text-align:center; }
-.seek-row .seek-wrap{ position:relative; flex:1; display:flex; align-items:center; min-width:0; }
-.seek-wrap canvas{ position:absolute; left:0; top:50%; width:100%; height:22px; transform:translateY(-50%); pointer-events:none; }
-.seek-wrap input[type=range]{ position:relative; width:100%; }
+/* Sliders */
 input[type=range]{ -webkit-appearance:none; appearance:none; flex:1; height:5px; border-radius:999px; background:rgba(var(--accent-rgb),.26); outline-offset:6px; }
 input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,.25); }
 input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%; background:var(--accent); border:none; cursor:pointer; }
-
-.volume-row{ display:flex; align-items:center; gap:8px; justify-content:center; font-size:.85rem; }
-.volume-row input[type=range]{ max-width:110px; }
 
 /* Music page */
 .source-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
@@ -305,11 +314,15 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
   .set-row{ min-height:48px; }
   .set-input[type=file]{ min-height:40px; }
   .set-row label{ align-self:stretch; display:flex; align-items:center; }
-  .viz-fs{ width:40px; height:40px; }
+  .viz-card{ --ctl:40px; }
   /* a slider is a 40 px tall strip to grab, with the same thin track drawn in its middle */
   input[type=range]{ height:40px; background:transparent; }
   input[type=range]::-webkit-slider-runnable-track{ height:5px; border-radius:999px; background:rgba(var(--accent-rgb),.26); }
   input[type=range]::-moz-range-track{ height:5px; border-radius:999px; background:rgba(var(--accent-rgb),.26); }
   input[type=range]::-webkit-slider-thumb{ width:22px; height:22px; margin-top:-8.5px; }
   input[type=range]::-moz-range-thumb{ width:22px; height:22px; }
+  .vbar input[type=range]{ width:38px; height:auto; background:transparent; }
+  .vbar input[type=range]::-webkit-slider-runnable-track{ width:5px; height:100%; background:rgba(255,255,255,.28); }
+  .vbar input[type=range]::-webkit-slider-thumb{ margin-top:0; margin-left:-8.5px; }
+  .vbar input[type=range]::-moz-range-track{ width:5px; height:100%; background:rgba(255,255,255,.28); }
 }

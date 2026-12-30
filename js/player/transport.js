@@ -35,8 +35,8 @@
       }
       P.goNext(true);
     });
-    el.addEventListener('play', function(){ if (mine()){ S.playBtn.textContent = '❚❚'; S.playBtn.setAttribute('aria-label', 'Pause'); } });
-    el.addEventListener('pause', function(){ if (mine()){ S.playBtn.textContent = '▶'; S.playBtn.setAttribute('aria-label', 'Play'); } });
+    el.addEventListener('play', function(){ if (mine()){ S.playBtn.classList.add('playing'); S.playBtn.setAttribute('aria-label', 'Pause'); } });
+    el.addEventListener('pause', function(){ if (mine()){ S.playBtn.classList.remove('playing'); S.playBtn.setAttribute('aria-label', 'Play'); } });
     el.addEventListener('timeupdate', function(){
       if (!mine()) return;
       if (!S.isSeeking) S.seekBar.value = el.duration ? (el.currentTime / el.duration * 100) : 0;
@@ -62,6 +62,7 @@
   S.shuffleBtn.addEventListener('click', function(){
     S.shuffleEnabled = !S.shuffleEnabled;
     S.shuffleBtn.classList.toggle('active', S.shuffleEnabled);
+    S.shuffleBtn.setAttribute('aria-pressed', S.shuffleEnabled ? 'true' : 'false');
     P.rebuildOrder();
   });
   var repeatModes = ['none', 'all', 'one'];

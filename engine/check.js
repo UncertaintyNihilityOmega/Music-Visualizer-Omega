@@ -350,7 +350,7 @@ before('js/core/icons.js', 'js/pages/pages-mount.js', 'the page tabs get their i
 {
   const css = read('css/styles.css');
   const coarse = (/@media \(pointer: coarse\)\{([\s\S]*?)\n\}/.exec(css) || [, ''])[1];
-  for (const sel of ['.mode-btn', '.tab-btn', '.pill-btn', 'input[type=range]{ height:40px', '.viz-fs{ width:40px'])
+  for (const sel of ['.mode-btn', '.tab-btn', '.pill-btn', 'input[type=range]{ height:40px', '--ctl:40px'])
     if (!coarse.includes(sel)) err(`styles.css: the touch-screen block (@media (pointer: coarse)) must keep ${sel} at 40 px or more`);
   if (!/lab\.htmlFor = input\.id/.test(read('js/core/settings.js'))) err('settings.js: a Settings row\'s words must be the label of its control (lab.htmlFor), so a tap on them works it');
 }
@@ -389,15 +389,18 @@ before('js/core/icons.js', 'js/pages/pages-mount.js', 'the page tabs get their i
   if (!/P\.inView/.test(pl) || !/P\.removeFromView/.test(pl)) err('playlist.js: the order and the list must follow the open folder (P.inView), and the ✕ in a folder must only take the song out of it (P.removeFromView)');
 }
 
-/* 9b. a tap in fullscreen pauses or plays (ROADMAP item 21): on by default, only in fullscreen, never in a
-       game, and a mode may keep taps of its own (Piano's keys) */
+/* 9b. the controls on the picture (ROADMAP items 33, 34; the user, 2026-12-30) */
 {
-  const tp = read('js/core/taps.js'), cc = read('js/core/canvas-core.js');
-  if (!/fsTapPause: true/.test(cc)) err('canvas-core.js: "In fullscreen, a tap on the picture pauses and plays" must be on by default (look.fsTapPause)');
-  if (!/CFG\.look\.fsTapPause/.test(tp) || !/App\.isFull\(\)/.test(tp) || !/keepsTap/.test(tp)) err('taps.js: a tap may pause only with the setting on, in fullscreen, and where the mode does not keep the tap (keepsTap)');
-  const down = (tp.match(/addEventListener\('pointerdown'[\s\S]*?\n  \}\);/) || [''])[0];
-  if (!/isGameMode[\s\S]*tapPauses/.test(down)) err('taps.js: the game check must come before the fullscreen tap, so games keep the canvas');
-  if (!/App\.isFull = isFull/.test(read('js/main.js'))) err('main.js: App.isFull must be set, or a tap in fullscreen never pauses');
+  const tp = read('js/core/taps.js'), cc = read('js/core/canvas-core.js'), page = read('index.html'), mj = read('js/main.js');
+  if (/playBtn|\.pause\(|safePlay/.test(tp)) err('taps.js: a tap on the picture must never pause the song: it belongs to the mode');
+  const row = (/<div class="side-row"[\s\S]*?<div class="side-bars">/.exec(page) || [''])[0];
+  const ids = [...row.matchAll(/<button[^>]*id="(\w+)"/g)].map(m => m[1]).join();
+  if (ids !== 'barsBtn,shuffleBtn,prevBtn,playBtn,nextBtn,repeatBtn,fsBtn') err('index.html: the buttons on the picture must stand in the order the user chose (found: ' + ids + ')');
+  for (const m of row.matchAll(/<button[^>]*id="(\w+)"[^>]*>([\s\S]*?)<\/button>/g)) if (!/<svg/.test(m[2])) err(`index.html: "${m[1]}" must hold an <svg> icon, not a character (a phone draws some as colour emoji)`);
+  if (!/seekMap: false/.test(cc) || !/keepName: false/.test(cc)) err('canvas-core.js: the song map on the position bar and "Keep the song\'s name" must be off by default');
+  if (!/e\.repeat && e\.timeStamp - lastV < V_EVERY/.test(mj)) err('main.js: holding V must change the mode every half second at most');
+  if (!/if \(!M\.isPlay\(M\.current\)\) App\.cfg\.openSettings/.test(mj) || !/if \(e\.repeat\) return !!taken/.test(read('js/games/games-host.js'))) err('main.js / games-host.js: a key held in a game must never reach the page\'s own shortcuts (S opened Settings and left fullscreen)');
+  if (!/hooks\[id\] = hooks\[id\] \|\| \[\]/.test(read('js/core/settings.js'))) err('settings.js: a settings group must be able to have several listeners (onGroupChange)');
 }
 
 /* 9c. the screen stays on while music plays (ROADMAP item 22): on by default, let go on pause and when the

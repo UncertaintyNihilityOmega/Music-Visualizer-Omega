@@ -27,7 +27,10 @@
   // A group registers one hook for whatever needs to react when its own
   // settings change (re-init a particle system, resize the canvas, etc).
   // key is null when the WHOLE group should be treated as reset/replaced.
-  C.onGroupChange = function(id, fn){ hooks[id] = fn; };
+  // Several files may listen to one group (found 2026-12-30: with one listener per group, background.js had
+  // silently replaced canvas-core's, and "Render resolution" did nothing).
+  C.onGroupChange = function(id, fn){ (hooks[id] = hooks[id] || []).push(fn); };
+  function runHooks(id, key){ (hooks[id] || []).forEach(function(fn){ fn(key); }); }
 
   C.cloneCfg = function(o){
     var out = {};
@@ -64,10 +67,8 @@
     C.saveCfg();
     if (App.canvas.invalidateBG) App.canvas.invalidateBG();
     if (group === 'all'){
-      for (var id in hooks) hooks[id](null);
-    } else if (hooks[group]){
-      hooks[group](key);
-    }
+      for (var id in hooks) runHooks(id, null);
+    } else runHooks(group, key);
   }
   C.onSettingChanged = onSettingChanged;
 

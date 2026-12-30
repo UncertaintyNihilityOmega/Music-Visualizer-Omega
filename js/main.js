@@ -51,24 +51,11 @@
   App.toggleFullscreen = toggleFullscreen;
   fsBtn.addEventListener('click', toggleFullscreen);
 
-  // In fullscreen the buttons lie over the picture and fade out after a few
-  // seconds without a touch, a mouse move or a key (styles.css "is-full").
-  var idleTimer = 0, IDLE_MS = 3500;
-  function wakeBar(){
-    if (!isFull()) return;
-    vizCard.classList.remove('fs-idle');
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(function(){ if (isFull()) vizCard.classList.add('fs-idle'); }, IDLE_MS);
-  }
-  ['pointerdown', 'pointermove', 'touchstart'].forEach(function(ev){ vizCard.addEventListener(ev, wakeBar, { passive: true }); });
-  document.addEventListener('keydown', wakeBar);
   function onFsChange(){
     var full = isFull();
     vizCard.classList.toggle('is-full', full);
-    vizCard.classList.remove('fs-idle');
-    clearTimeout(idleTimer);
-    if (full) wakeBar();
-    fsBtn.textContent = full ? '✕' : '⛶';
+    fsBtn.title = full ? 'Leave fullscreen (F)' : 'Fullscreen (F)';
+    App.bars.onFull(full);
     Can.resizeCanvas();
     setTimeout(Can.resizeCanvas, 60);
     setTimeout(Can.resizeCanvas, 400);     // a phone finishes turning the screen a moment later
@@ -78,11 +65,14 @@
 
   /* ---------- Keyboard shortcuts ---------- */
   var MODE_ORDER = ['basic', 'strings', 'emoji', 'fire', 'rain', 'nature', 'clock', 'liquid', 'ice', 'aqua', 'piano', 'rpg', 'td', 'cards', 'sandbox'];
+  var V_EVERY = 500, lastV = 0;      // holding V: one mode every half second, not one per key repeat
   document.addEventListener('keydown', function(e){
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
     var isGame = G.isGameMode(M.current);
     if (isGame && G.handleGameKey(e, true)){ e.preventDefault(); return; }
+    // a held key repeats: only V, the arrows (volume, 5 s jumps) may act again
+    if (e.repeat && !/^(v|arrow)/i.test(e.key)){ if (e.key === ' ') e.preventDefault(); return; }
     switch (e.key){
       case ' ':
         e.preventDefault();
@@ -115,9 +105,11 @@
         toggleFullscreen();
         break;
       case 's': case 'S':
-        App.cfg.openSettings();
+        if (!M.isPlay(M.current)) App.cfg.openSettings();     // in a game S means "down", whether or not this game took it
         break;
       case 'v': case 'V':
+        if (e.repeat && e.timeStamp - lastV < V_EVERY) break;
+        lastV = e.timeStamp;
         M.setMode(MODE_ORDER[(MODE_ORDER.indexOf(M.current) + 1) % MODE_ORDER.length]);
         break;
       default:
@@ -139,6 +131,7 @@
   G.init();                // games-panel button wiring, needs CFG.games
   M.init();                // mode buttons + initial setMode()
   App.pages.initAll();     // each page wires its own controls (needs everything above)
+  App.bars.init();         // the controls on the picture
   M.startLoop();           // kick off the shared requestAnimationFrame loop
   App.player.renderPlaylist();
 })();

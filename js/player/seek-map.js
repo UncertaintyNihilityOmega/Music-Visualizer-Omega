@@ -1,6 +1,6 @@
 /* =========================================================================
    SEEK MAP (ROADMAP item 6)
-   Behind the seek bar: the song's shape, read once from the whole file by
+   Behind the position bar, when its setting is on: the song's shape, read once from the whole file by
    js/core/song-map.js. The energy curve is a soft hill (brighter for the
    part already played) and the strongest hits are small ticks, so the
    loud parts and the drops can be seen and jumped to.
@@ -32,12 +32,16 @@
     return v || '200,140,255';
   }
 
+  function wanted(){ return !!App.cfg.CFG.look.seekMap; }
   function draw(){
-    var w = Math.max(1, Math.round(cv.clientWidth * (window.devicePixelRatio || 1)));
-    var h = Math.max(1, Math.round(cv.clientHeight * (window.devicePixelRatio || 1)));
-    if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
-    c2.clearRect(0, 0, w, h);
-    var map = current;
+    // the bar stands upright: w is the way along it (down the screen), h across it
+    var w = Math.max(1, Math.round(cv.clientHeight * (window.devicePixelRatio || 1)));
+    var h = Math.max(1, Math.round(cv.clientWidth * (window.devicePixelRatio || 1)));
+    if (cv.width !== h || cv.height !== w){ cv.width = h; cv.height = w; }
+    c2.setTransform(1, 0, 0, 1, 0, 0);
+    c2.clearRect(0, 0, h, w);
+    c2.setTransform(0, 1, 1, 0, 0, 0);
+    var map = wanted() ? current : null;
     if (!map || !map.duration || !map.energy || !map.energy.values.length) return;
     accent = accentRGB();
     var el = S.audio, dur = el.duration || map.duration, played = dur ? el.currentTime / dur : 0;
@@ -89,11 +93,15 @@
     });
   }
 
-  S.audio.addEventListener('loadedmetadata', function(){
+  // Off by default (the user, 2026-12-30); while it is off no song is read for it either
+  function fresh(){
     var el = S.audio, url = el.currentSrc || el.src;
     if (S.usingPlain || !readable(url) || !(el.duration > 0) || el.duration > MAX_SECONDS){ want = ''; current = null; draw(); return; }
+    if (!wanted()){ want = ''; current = null; draw(); return; }
     build(S.playlist[S.currentIndex], url);
-  });
+  }
+  S.audio.addEventListener('loadedmetadata', fresh);
+  App.cfg.onGroupChange('look', function(key){ if (key === 'seekMap' || key === null) fresh(); });
   S.audio.addEventListener('emptied', function(){ want = ''; current = null; draw(); });
   var lastDraw = 0;
   S.audio.addEventListener('timeupdate', function(){

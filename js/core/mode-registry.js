@@ -14,7 +14,10 @@
 
   // def: { draw(), paintBG(c,w,h,k)?, bgColors()?, onTap(x,y)?, drawTapFX()?, reset()?, fx? }
   //   fx: 0..1, how much of the picture layer (js/core/fx.js) this mode wants; left out = 1
+  //   ownsPoint(x, y)?: true where a touch works something of the mode's own (Piano's keys), see player/bars.js
   M.register = function(id, def){ M.registry[id] = def; };
+  // something to play rather than to watch: the games, and Solarium, which is drawn like a mode
+  M.isPlay = function(id){ return id === 'sandbox' || App.games.isGameMode(id); };
 
   var autoLoaded = {};
 
@@ -44,6 +47,8 @@
       btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     try { localStorage.setItem('viz.mode', mode); } catch (e) {}
+    document.getElementById('vizCard').classList.toggle('in-game', M.isPlay(mode));
+    if (App.bars) App.bars.onMode();
 
     // every registered mode gets a chance to clear its own transient state —
     // matches the original behavior of resetting everything on every switch

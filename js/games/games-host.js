@@ -162,7 +162,18 @@
   }
   G.drawGame = drawGame;
 
+  // A held key repeats. The game acts on the first press only, but the repeats of a key it took are taken too:
+  // let through, a held S opened the Settings page and left fullscreen, and a held arrow changed the volume
+  // (the user, 2026-12-30).
+  var taken = {};
   function handleGameKey(e, down){
+    var id = e.key.toLowerCase();
+    if (e.repeat) return !!taken[id];
+    var used = gameKey(e, down);
+    taken[id] = down && used;
+    return used;
+  }
+  function gameKey(e, down){
     if (e.repeat) return false; // ignore OS/browser key-autorepeat from a held key - a held '1' shouldn't buy 10 towers or play 10 cards
     var g = G.currentState();
     if (!g) return false;

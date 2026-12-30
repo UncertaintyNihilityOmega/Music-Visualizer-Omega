@@ -37,11 +37,40 @@
   <h1 class="title" id="appTitle">Music Visualiser <span>Ω</span></h1>
 
   <div class="card viz-card" id="vizCard">
-    <button class="viz-fs" id="fsBtn" type="button" aria-label="Fullscreen visualiser" title="Fullscreen (F)">⛶</button>
+    <div class="stage" id="stage">
     <canvas id="visualizer"></canvas>
-    <!-- In fullscreen this bar lies over the lower edge of the picture and fades out when nothing is touched -->
-    <div class="fs-bar" id="fsBar">
-    <div class="modes-wrap">
+    <!-- Everything below lies on the picture and fades out when nothing is touched (js/player/bars.js) -->
+    <div class="song-tag" id="songTag">
+      <p class="now-playing" id="nowPlaying" aria-live="polite">Nothing loaded yet — add some music below</p>
+      <p class="cors-note" id="corsNote"></p>
+    </div>
+    <div class="viz-ui" id="vizUI">
+      <div class="side" id="sideBar">
+        <div class="side-row" role="group" aria-label="Player">
+          <button class="ctl bars-btn" id="barsBtn" type="button" aria-label="Hide the buttons" aria-expanded="true" title="Hide the buttons"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <div class="side-btns">
+            <button class="ctl toggle" type="button" aria-pressed="false" id="shuffleBtn" aria-label="Shuffle" title="Shuffle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3l10 12h4"/><path d="M3 18h3l3.2-3.8"/><path d="M12.8 9.8 16 6h4"/><path d="M18 3.5 20.5 6 18 8.5"/><path d="M18 15.5l2.5 2.5-2.5 2.5"/></svg></button>
+            <button class="ctl" id="prevBtn" type="button" aria-label="Previous track" title="Previous"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M19 5.5v13L9 12z"/><path d="M6 5.5v13"/></svg></button>
+            <button class="ctl play-btn" id="playBtn" type="button" aria-label="Play"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="solid when-paused" d="M8 5l11 7-11 7z"/><path class="when-playing" d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+            <button class="ctl" id="nextBtn" type="button" aria-label="Next track" title="Next"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M5 5.5v13L15 12z"/><path d="M18 5.5v13"/></svg></button>
+            <button class="ctl toggle" type="button" id="repeatBtn" aria-label="Repeat" title="Repeat off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V9.5A3.5 3.5 0 0 1 7.5 6H19"/><path d="M16.5 3.5 19 6l-2.5 2.5"/><path d="M20 12v2.5a3.5 3.5 0 0 1-3.5 3.5H5"/><path d="M7.5 20.5 5 18l2.5-2.5"/><text class="one-mark" x="12" y="14.9" text-anchor="middle">1</text></svg></button>
+            <button class="ctl viz-fs" id="fsBtn" type="button" aria-label="Fullscreen visualiser" title="Fullscreen (F)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="when-window" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="when-full" d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
+        <div class="side-bars">
+          <div class="vbar volume-bar">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/></svg>
+            <input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume" aria-orientation="vertical">
+          </div>
+          <div class="vbar seek-bar">
+            <span id="curTime">0:00</span>
+            <span class="seek-wrap"><canvas id="seekMap" aria-hidden="true"></canvas><input type="range" id="seekBar" min="0" max="100" step="0.1" value="0" aria-label="Position in the song" aria-orientation="vertical"></span>
+            <span id="durTime">0:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="fs-bar" id="fsBar">
+    <div class="modes-wrap" id="modesWrap">
     <!-- Left of the line: modes that change with the theme codes. Right of it: modes that do not. -->
     <div class="mode-row" role="tablist" aria-label="Visualiser style">
       <button class="mode-btn active" type="button" data-mode="basic" role="tab" aria-selected="true">Basic</button>
@@ -59,7 +88,7 @@
     </div>
     <!-- Left of the line: the two games that will grow (v1.x, v2.x). Right of it: the mini-games. -->
     <div class="mode-row game-row" role="tablist" aria-label="Games">
-      <span class="mode-sep fs-only" aria-hidden="true"></span>
+      <span class="mode-sep" aria-hidden="true"></span>
       <button class="mode-btn" type="button" data-mode="rpg" role="tab" aria-selected="false">Undarum</button>
       <button class="mode-btn" type="button" data-mode="td" role="tab" aria-selected="false">Artificium</button>
       <span class="mode-sep" aria-hidden="true"></span>
@@ -67,27 +96,8 @@
       <button class="mode-btn" type="button" data-mode="sandbox" role="tab" aria-selected="false">Solarium</button>
     </div>
     </div>
-    <p class="now-playing" id="nowPlaying" aria-live="polite">Nothing loaded yet — add some music below</p>
-    <p class="cors-note" id="corsNote"></p>
+      </div>
     </div>
-  </div>
-
-  <div class="card transport-card">
-    <div class="transport">
-      <button class="toggle" id="shuffleBtn" aria-label="Shuffle" title="Shuffle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3l10 12h4"/><path d="M3 18h3l3.2-3.8"/><path d="M12.8 9.8 16 6h4"/><path d="M18 3.5 20.5 6 18 8.5"/><path d="M18 15.5l2.5 2.5-2.5 2.5"/></svg></button>
-      <button id="prevBtn" aria-label="Previous track" title="Previous">⏮</button>
-      <button class="play-btn" id="playBtn" aria-label="Play">▶</button>
-      <button id="nextBtn" aria-label="Next track" title="Next">⏭</button>
-      <button class="toggle" id="repeatBtn" aria-label="Repeat" title="Repeat off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V9.5A3.5 3.5 0 0 1 7.5 6H19"/><path d="M16.5 3.5 19 6l-2.5 2.5"/><path d="M20 12v2.5a3.5 3.5 0 0 1-3.5 3.5H5"/><path d="M7.5 20.5 5 18l2.5-2.5"/><text class="one-mark" x="12" y="14.9" text-anchor="middle">1</text></svg></button>
-    </div>
-    <div class="seek-row">
-      <span id="curTime">0:00</span>
-      <span class="seek-wrap"><canvas id="seekMap" aria-hidden="true"></canvas><input type="range" id="seekBar" min="0" max="100" value="0" aria-label="Position in the song"></span>
-      <span id="durTime">0:00</span>
-    </div>
-    <div class="volume-row">
-      <span aria-hidden="true">🔉</span>
-      <input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume">
     </div>
   </div>
 
@@ -152,6 +162,7 @@
 <script src="js/player/transport.js"></script>
 <script src="js/player/seek-map.js"></script>
 <script src="js/player/background.js"></script>
+<script src="js/player/bars.js"></script>
 
 <!-- boot: must be last -->
 <script src="js/main.js"></script>

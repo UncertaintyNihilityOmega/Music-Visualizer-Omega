@@ -1790,10 +1790,9 @@
   }
 
   // in fullscreen a tap on the Sand design is a hand in the sand, not pause (js/core/taps.js)
-  function keepsTap(){ return designId() === 'sand'; }
   // for measuring a nearly full picture without waiting ten minutes (engine/probe.js, by hand)
   function fillSand(f){ if (sg) sandSettle(sg, f, PALETTES[paletteId()].pal); }
-  App.modes.register('clock', { draw: draw, paintBG: paintBG, bgColors: bgColors, onTap: onTap, keepsTap: keepsTap, reset: reset, stats: stats, fillSand: fillSand, fx: 0.4 });
+  App.modes.register('clock', { draw: draw, paintBG: paintBG, bgColors: bgColors, onTap: onTap, reset: reset, stats: stats, fillSand: fillSand, fx: 0.4 });
 
   App.cfg.registerDefaults('clock', { style: 'theme', density: 1, glow: 0.6, handSpeed: 1, kickTick: true, chimes: true, digital: true, songRing: true, orbits: true });
   App.cfg.registerSchema({ id: 'clock', label: 'Clock', fields: [
