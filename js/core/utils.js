@@ -44,19 +44,19 @@
     }
     c.closePath();
   };
-  U.wrapText = function(c, text, cx, y, maxW, lineH, fontPx){
-    c.font = fontPx + 'px Karla, sans-serif';
-    c.fillStyle = 'rgba(234,242,255,0.62)';
-    var words = String(text).split(' '), line = '', yy = y;
+  // true where the pointer is a finger: hints then say what a tap does, not which key to press
+  var coarse = window.matchMedia ? window.matchMedia('(pointer:coarse)') : null;
+  U.touch = function(){ return !!(coarse && coarse.matches); };
+  // the lines `text` breaks into at the font set on `c`, none wider than maxW (unless one word is)
+  U.wrapLines = function(c, text, maxW){
+    var words = String(text).split(' '), line = '', out = [];
     for (var i = 0; i < words.length; i++){
       var test = line ? line + ' ' + words[i] : words[i];
-      if (c.measureText(test).width > maxW && line){
-        c.fillText(line, cx, yy);
-        yy += lineH;
-        line = words[i];
-      } else line = test;
+      if (line && c.measureText(test).width > maxW){ out.push(line); line = words[i]; }
+      else line = test;
     }
-    if (line) c.fillText(line, cx, yy);
+    if (line) out.push(line);
+    return out;
   };
 
   U.formatTime = function(sec){

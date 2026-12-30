@@ -21,6 +21,8 @@
   'use strict';
   var B = App.bars = {};
   var card = document.getElementById('vizCard');
+  // the card's height, for the strip of picture kept above the settings on a phone (.peek in styles.css)
+  App.canvas.addResizeHook(function(){ card.style.setProperty('--cardH', card.offsetHeight + 'px'); });
   var btn = document.getElementById('barsBtn');
   var wrap = document.getElementById('modesWrap');
   var IDLE_MS = 3500, HINT_MS = 6000;

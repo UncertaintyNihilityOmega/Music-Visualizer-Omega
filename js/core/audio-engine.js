@@ -459,7 +459,22 @@
     floor: D.floor, gamma: D.gamma, attack: D.attack, release: D.release, intensityRelease: D.intensityRelease,
     smoothing: 0.5, beatSens: D.beatSens, beatGate: D.beatGate, onsetSens: D.onsetSens
   });
-  App.cfg.registerSchema({ id: 'audio', label: 'Audio response', fields: [
+  App.cfg.registerSchema({ id: 'audio', label: 'Audio response', help: {
+    sensitivity: 'How strongly everything answers the music. Start here: lower it if the picture is always at its fullest.',
+    autoGain: 'Makes a quiet song move as much as a loud one. 0: quiet songs stay small.',
+    agcTime: 'How long a song has to stay loud or quiet before the matching follows it.',
+    curve: 'Low: soft parts already look big. High: only loud parts do.',
+    tilt: 'Lifts the high notes, which are weaker than bass in nearly every song.',
+    floor: 'Sound weaker than this counts as silence. Raise it if the picture moves during silence.',
+    gamma: 'Higher: small movements shrink and big ones stand out.',
+    attack: 'How fast things jump up when a sound starts.',
+    release: 'How fast they sink back. Lower is calmer.',
+    intensityRelease: 'How long the picture stays excited after a loud part.',
+    smoothing: 'Blends each moment with the one before. Raise it if bars flicker.',
+    beatSens: 'How far the bass must jump to count as a beat. Lower finds more beats.',
+    beatGate: 'Bass quieter than this is never a beat.',
+    onsetSens: 'The same for single drum hits. Lower finds more of them.'
+  }, fields: [
     ['sensitivity', 'Sensitivity', 'range', 0.3, 3, 0.05],
     ['autoGain', 'Auto level matching', 'range', 0, 1, 0.05],
     ['agcTime', 'Auto level memory (seconds)', 'range', 2, 40, 1],

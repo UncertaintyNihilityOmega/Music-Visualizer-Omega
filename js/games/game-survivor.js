@@ -645,7 +645,7 @@
       'Level ' + RPG.level + (RPG.breaks ? '   break x' + RPG.breaks : ''),
       'HP ' + Math.max(0, Math.round(p.hp)) + ' / ' + Math.round(p.maxHp) + '   Enemies ' + RPG.enemies.length,
       'Time ' + U.formatTime(RPG.time) + '   Best ' + U.formatTime(RPG.best) + '   ' + G.gameSpeed() + 'x',
-      G.DIFFS[Cfg.CFG.games.difficulty].label + '   -   WASD to move'
+      G.DIFFS[Cfg.CFG.games.difficulty].label + (U.touch() ? ': hold where to go' : ': WASD to move')
     ], k);
   }
 
@@ -697,6 +697,7 @@
     state: RPG,
     items: RPG_ITEMS,
     label: 'Undarum',
+    how: { touch: 'Hold a finger on the picture to walk that way. Spells cast themselves.', keys: 'WASD to walk, or hold the mouse. Spells cast themselves. P pauses.' },
     unit: 'level',
     dmgStat: 'might',
     dmgStatCoef: 0.072,

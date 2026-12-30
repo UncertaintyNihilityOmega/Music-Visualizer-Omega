@@ -212,6 +212,15 @@
         if (input.tagName !== 'BUTTON'){ input.id = 'set-' + group.id + '-' + key; lab.htmlFor = input.id; }
         row.appendChild(input);
         if (out) row.appendChild(out);
+        // plain words for what it does (registerSchema's help: { key: text }); "Show descriptions" hides them
+        if (group.help && group.help[key]){
+          var help = document.createElement('p');
+          help.className = 'set-help desc';
+          help.id = 'help-' + group.id + '-' + key;
+          help.textContent = group.help[key];
+          input.setAttribute('aria-describedby', help.id);
+          row.appendChild(help);
+        }
         det.appendChild(row);
       });
 

@@ -37,7 +37,7 @@
     cols: MIN_COLS, rows: MIN_ROWS, grid: {}, inventory: [],
     zoom: 1, userZoomed: false, viewX: 0, viewY: 0,
     lastGrant: Date.now(), carrying: -1, carryPt: null,
-    dirty: false, saveT: 0, loaded: false, message: '', messageT: 0
+    page: 0, dirty: false, saveT: 0, loaded: false, message: '', messageT: 0
   };
 
   function freshInventory(){
@@ -103,6 +103,15 @@
     });
     best.actionW = actionW; best.swW = swW;
     best.palH = best.rows * best.s + 8 * k;
+    best.pages = 1;
+    // Under a finger 42 colours do not fit an upright phone at a size that can be hit (they were 21 to 28 px).
+    // There the strip shows seven columns at the full width, a third or half of the shades at a time, with
+    // the buttons in a row under them; "Colours" turns to the next shades.
+    if (U.touch() && best.s < 36 * k){
+      var s = Math.min(w / 7, 44 * k), rows = 3 * s + 52 * k <= h * 0.42 ? 3 : 2;
+      best = { cols: 7, rows: rows, s: s, actionW: 0, swW: w, btnH: 44 * k, pages: 6 / rows };
+      best.palH = rows * s + 52 * k;
+    }
     return best;
   }
   function layout(w, h, k){
@@ -207,15 +216,24 @@
     var rects = [];
     // seven families (six hues, then the greys) of six shades, each family a block of its own:
     // 1 x 6 with 7 columns, 2 x 3 with 14, 3 x 2 with 21, 6 x 1 with 42
-    var per = pl.cols / 7;
+    var per = pl.cols / 7, page = SB.page % pl.pages;
     for (var i = 0; i < N; i++){
       var fam = i < 36 ? i % 6 : 6, shade = i < 36 ? Math.floor(i / 6) : i - 36;
-      var col = fam * per + (shade % per), row = Math.floor(shade / per);
+      var col = fam * per + (shade % per), row = Math.floor(shade / per) - page * pl.rows;
+      if (pl.pages > 1 && (row < 0 || row >= pl.rows)){ rects.push(null); continue; }   // on another page
       rects.push({ x: col * cellW, y: top + row * cellH, w: cellW, h: cellH });
+    }
+    if (pl.pages > 1){
+      var by = lay.palY + lay.palH - pl.btnH - 2 * k, bw = w / 4, row4 = {};
+      [['pageBtn', '🎨', 'Colours ' + (page + 1) + '/' + pl.pages], ['fitBtn', '⌗', 'Fit'],
+       ['exportBtn', '⬇️', 'Save picture'], ['clearBtn', '🗑️', 'Clear']].forEach(function(b, n){
+        row4[b[0]] = { x: n * bw, y: by, w: bw, h: pl.btnH, icon: b[1], label: b[2] };
+      });
+      return { swatches: rects, buttons: row4, actionW: 0 };
     }
     var btnH = lay.palH / 3;
     var buttons = {
-      exportBtn: { x: swW, y: lay.palY, w: actionW, h: btnH, icon: '⬇️', label: 'Export' },
+      exportBtn: { x: swW, y: lay.palY, w: actionW, h: btnH, icon: '⬇️', label: 'Save picture' },
       fitBtn:    { x: swW, y: lay.palY + btnH, w: actionW, h: btnH, icon: '⌗', label: 'Fit' },
       clearBtn:  { x: swW, y: lay.palY + btnH * 2, w: actionW, h: btnH, icon: '🗑️', label: 'Clear' }
     };
@@ -398,6 +416,7 @@
     var rects = paletteRects(w, h, k);
     for (var i = 0; i < N; i++){
       var r = rects.swatches[i];
+      if (!r) continue;
       var stock = SB.inventory[i];
       var pad = Math.min(r.w, r.h) * 0.1;
       var sz = Math.min(r.w, r.h) - pad * 2;
@@ -422,7 +441,7 @@
       }
     }
     var btns = rects.buttons;
-    ['exportBtn', 'fitBtn', 'clearBtn'].forEach(function(id){
+    Object.keys(btns).forEach(function(id){
       var b = btns[id];
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
       U.roundRect(ctx, b.x + 3 * k, b.y + 2 * k, b.w - 6 * k, b.h - 4 * k, 6 * k);
@@ -432,9 +451,9 @@
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#EDE7FF';      // the Fit sign is text, not an emoji: it needs a colour of its own
       ctx.fillText(b.icon, b.x + b.w / 2, b.y + b.h / 2 - 2 * k);
-      ctx.font = Math.max(8, b.h * 0.18) + 'px Karla, sans-serif';
+      ctx.font = Math.max(9.5 * k, b.h * 0.18) + 'px Karla, sans-serif';
       ctx.fillStyle = '#EDE7FF';
-      ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h * 0.82);
+      ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h * 0.82, b.w - 8 * k);
     });
 
     // HUD: gravity state + next grant countdown + zoom
@@ -442,7 +461,11 @@
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.font = (11 * k) + 'px Karla, sans-serif';
-    var hud = (Cfg.CFG.sandbox.gravity ? 'Gravity: on' : 'Gravity: sky') + '   Next swatch in ' + untilNext + 's   Zoom ' + SB.zoom.toFixed(2) + 'x   ' + SB.cols + '×' + SB.rows;
+    // what to do, until something is built; then only when the next block comes
+    var empty = true;
+    for (var any in SB.grid){ empty = false; break; }
+    var hud = empty ? (U.touch() ? 'Drag a colour up into the sky; tap a block to take it back' : 'Drag a colour up into the sky; click a block to take it back')
+                    : 'New block in ' + untilNext + ' s';
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillText(hud, 9 * k, 9 * k + 1);
     ctx.fillStyle = 'rgba(244,238,255,0.88)';
@@ -483,16 +506,18 @@
       var rects = paletteRects(w, h, k);
       for (var i = 0; i < N; i++){
         var r = rects.swatches[i];
-        if (pt.x >= r.x && pt.x < r.x + r.w && pt.y >= r.y && pt.y < r.y + r.h){
+        if (r && pt.x >= r.x && pt.x < r.x + r.w && pt.y >= r.y && pt.y < r.y + r.h){
           if (SB.inventory[i] > 0){ SB.carrying = i; SB.carryPt = pt; }
           return;
         }
       }
       var b = rects.buttons;
-      if (pt.x >= b.exportBtn.x){
-        if (pt.y < b.fitBtn.y) exportPNG();
-        else if (pt.y < b.clearBtn.y) fitZoom(w, h, k);
-        else App.dialog.ask({ title: 'Clear the drawing?', yes: 'Clear', text: 'Every block is taken off the picture. This cannot be undone.' }).then(function(ok){ if (ok) clearAll(); });
+      function hit(q){ return q && pt.x >= q.x && pt.x < q.x + q.w && pt.y >= q.y && pt.y < q.y + q.h; }
+      if (hit(b.pageBtn)) SB.page++;
+      else if (hit(b.exportBtn)) exportPNG();
+      else if (hit(b.fitBtn)) fitZoom(w, h, k);
+      else if (hit(b.clearBtn)){
+        App.dialog.ask({ title: 'Clear the drawing?', yes: 'Clear', text: 'Every block is taken off the picture. This cannot be undone.' }).then(function(ok){ if (ok) clearAll(); });
       }
       return;
     }
@@ -546,8 +571,8 @@
 
   App.cfg.registerDefaults('sandbox', { grantInterval: 60, gravity: false });
   App.cfg.registerSchema({ id: 'sandbox', label: 'Solarium', fields: [
-    ['grantInterval', 'New swatch every (seconds)', 'range', 30, 60, 5],
-    ['gravity', 'Gravity (off = sky, pixels stay put)', 'bool']
+    ['grantInterval', 'New block every (seconds)', 'range', 30, 60, 5],
+    ['gravity', 'Blocks fall (off: they stay where you put them)', 'bool']
   ]});
   App.cfg.onGroupChange('sandbox', function(key){
     if ((key === 'gravity' || key === null) && Cfg.CFG.sandbox.gravity) settleGravity();

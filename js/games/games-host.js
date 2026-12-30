@@ -41,7 +41,12 @@
       resetGame(g, !fresh);
     }
     G.setGameState('playing');
-    if (fresh && desc.startExtra) desc.startExtra(g);
+    if (fresh && desc.startExtra){
+      desc.startExtra(g);
+      // the panel under the picture was drawn before the first cards were handed out
+      if (desc.renderShop) desc.renderShop();
+      if (desc.renderGridInfo) desc.renderGridInfo();
+    }
   }
   G.startGame = startGame;
 
@@ -118,9 +123,12 @@
     if (desc.renderGridInfo) desc.renderGridInfo();
     else {
       var el = document.getElementById('gridInfo');
-      if (el) el.innerHTML = '<span class="grid-empty">No cell selected – tap the board or use WASD.</span>';
+      if (el) el.innerHTML = '<span class="grid-empty">' + howTo(desc) + '</span>';
     }
   };
+  // how a game is worked, for what the user has in hand: a finger, or a mouse and keys
+  function howTo(desc){ return desc.how ? desc.how[U.touch() ? 'touch' : 'keys'] : ''; }
+  G.howTo = howTo;
   G.updateGamePanel = function(){
     var gp = document.getElementById('gamesPanel');
     if (gp) gp.hidden = !G.isGameMode(App.modes.current);
@@ -155,10 +163,10 @@
     }
     if (G.GAME.state === 'choosing') G.drawCards(k);
     else if (G.GAME.state === 'idle') G.drawOverlay(desc.label,
-      'Tap to play  -  P pauses  -  progress saves automatically', k);
-    else if (G.GAME.state === 'paused') G.drawOverlay('Paused', 'Press P or tap to continue', k);
+      [U.touch() ? 'Tap to play' : 'Click to play', howTo(desc), 'Your progress is saved by itself'], k);
+    else if (G.GAME.state === 'paused') G.drawOverlay('Paused', U.touch() ? 'Tap to continue' : 'Press P or click to continue', k);
     else if (G.GAME.state === 'dead') G.drawOverlay('Run over  -  ' + U.formatTime(g.time),
-      'Best ' + U.formatTime(g.best) + '  -  tap to start again', k);
+      'Best ' + U.formatTime(g.best) + '. ' + (U.touch() ? 'Tap' : 'Click') + ' to start again', k);
   }
   G.drawGame = drawGame;
 

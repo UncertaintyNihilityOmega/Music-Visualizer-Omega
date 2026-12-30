@@ -74,6 +74,8 @@
       def.tab.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     P.current = id;
+    // on an upright phone the picture stays in sight on this page (.peek in styles.css)
+    document.getElementById('vizCard').classList.toggle('peek', id === 'settings');
     try { localStorage.setItem('viz.page', id); } catch (e) {}
   };
 

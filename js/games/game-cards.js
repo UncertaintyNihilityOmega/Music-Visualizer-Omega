@@ -158,7 +158,11 @@
   // Each turn the hand is up to 4 cards dealt at random from the cards owned (GAME-AUDIT C3, the old
   // prompt: "pick from 4 random cards; start with 2"); before 2026-11-19 it showed every card owned.
   var HAND_SIZE = 4;
-  function dealHand(){ CARDS.hand = shuffle(ownedSpells()).slice(0, HAND_SIZE).map(function(it){ return it.id; }); }
+  function dealHand(){ 
+    // which cards come is chance, their order is not: a card keeps its side, so a quick second tap hits the same one
+    var own = ownedSpells(), drawn = shuffle(own.slice()).slice(0, HAND_SIZE);
+    CARDS.hand = own.filter(function(it){ return drawn.indexOf(it) >= 0; }).map(function(it){ return it.id; });
+  }
   function handCards(){
     if (!CARDS.hand || !CARDS.hand.length) dealHand();
     return CARDS.hand.map(itemDef).filter(function(it){ return it && CARDS.lv[it.id] > 0; });
@@ -696,7 +700,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.font = 'bold ' + (13 * k) + 'px Karla, sans-serif';
     ctx.fillStyle = '#EAF2FF';
-    ctx.fillText('Dungeon level ' + CARDS.level + '  -  tap a path', w / 2, 8 * k);
+    ctx.fillText('Dungeon level ' + CARDS.level + (U.touch() ? ': tap a path' : ': click a path'), w / 2, 8 * k);
     drawHPBar(w * 0.28, h * 0.92, w * 0.44, 12 * k, CARDS.hp / CARDS.maxHp, k);
     ctx.font = (10.5 * k) + 'px Karla, sans-serif';
     ctx.fillStyle = '#EAF2FF';
@@ -958,6 +962,7 @@
     state: CARDS,
     items: CARD_ITEMS,
     label: 'Dungeon of Echoes',
+    how: { touch: 'Tap a path on the map, then tap a card to play it.', keys: 'Click a path on the map, then click a card or press its number. P pauses.' },
     unit: 'dungeon',
     dmgStat: 'focus',
     dmgStatCoef: 0.02,

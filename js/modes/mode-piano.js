@@ -308,6 +308,7 @@
     var voiced = !!(cfg.sound && Voice && Aud.source !== 'mic' && !S.usingPlain);
     if (voiced) Aud.askSongOff();
     var playing = voiced && Aud.isLive();
+    if (noteT > 0 && (playing || noteT < 10)) noteT -= A.dt;   // starts with the first song, then runs out by itself
 
     // the mode's own clock: it stops while a paused song's sound is held, so
     // the notes on their way hang in the air until play
@@ -457,6 +458,30 @@
         ctx.fillText(chordShown, 12 * k, 10 * k);
       }
     }
+    drawNote(w, h, k);
+  }
+
+  // the first time a song plays here: what is heard is a piano, and where to change that
+  var noteT = 10;
+  try { if (localStorage.getItem('viz.pianoNote')) noteT = 0; } catch (e) {}
+  function drawNote(w, h, k){
+    if (noteT <= 0 || noteT >= 10) return;
+    try { if (noteT < 6) localStorage.setItem('viz.pianoNote', '1'); } catch (e) {}
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, noteT, (10 - noteT) * 2);
+    ctx.font = '600 ' + (13 * k) + 'px Karla, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // on a narrow picture it stays left of the volume and seek bars
+    var off = w < 600 * k ? 50 * k : 0, cx = w / 2 - off, bw = Math.min(w - 32 * k - off * 2, 420 * k);
+    var lines = U.wrapLines(ctx, 'You hear a piano playing the notes found in your song. To hear the song itself: Settings, Piano.', bw - 28 * k);
+    var bh = (lines.length * 18 + 18) * k, y = h * 0.36 - bh / 2;
+    ctx.fillStyle = 'rgba(16,11,28,0.82)';
+    U.roundRect(ctx, cx - bw / 2, y, bw, bh, 12 * k);
+    ctx.fill();
+    ctx.fillStyle = '#F2ECFF';
+    lines.forEach(function(l, i){ ctx.fillText(l, cx, y + (18 + i * 18) * k); });
+    ctx.restore();
   }
 
   function paintBG(c, w, h){

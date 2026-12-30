@@ -17,6 +17,10 @@ ROADMAP.md "Done" is emptied for the next one.
 - **The microphone works at room level** in every mode. **Liquid** is livelier: its spikes travel round the drop.
 - **Ice and Basic are several times faster in fullscreen.** Aquatic's fish spread out, Nature's flowers keep their
   distance, and Piano's keys play while the song is paused.
+- **Easier to start with.** The Guide opens with "Getting started" and a line on every visual, the Games page says what
+  each game is, every Audio setting has a line of help, and hints say what a tap does on a touch screen.
+- **Better on a phone.** Part of the picture stays in sight above the settings, Solarium's colours and buttons are big
+  enough for a finger, and Undarum's upgrade cards fit their text. The Dungeon's cards keep their order.
 - **The screen stays on while music plays**, like a video: the phone no longer dims and locks in the middle
   of a song (which also threw it out of fullscreen). Paused, the screen goes off as usual. Settings >
   Performance & feel > "Keep the screen on while music plays".

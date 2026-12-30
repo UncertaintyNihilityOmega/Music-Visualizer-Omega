@@ -1,7 +1,7 @@
 # ROADMAP: build queue and current state
 
 ## Now
-- Next: item 32 (v0.9.0, what is left of the Reader's list); it needs nothing from you.
+- Next: nothing can be built without you. Every item left waits on a check or a choice of yours ("For the user").
 - The user's plan of 2026-12-30 is built (see "Done"); 35, 40, 42 and 44 wait on the user.
 - v0.1.0 is tagged. No later snapshot can be tagged yet: v0.2.0 waits on items 22, 23, 35 and 40 (your checks).
 - Also built and waiting on you: 24, 25 (v0.3.0); 26, 29 (v0.4.0); 30 Artificium balance, D16 (v0.6.0);
@@ -142,18 +142,7 @@
     Both in a style of their own (your picture shows a well-known block game: its look was the example, not
     its textures). Weak: on a phone Solarium's view cannot be dragged (only the keyboard pans it).
 
-**v0.9.0: phone pass**
-
-32. **Reader findings at phone width** (`docs/READER.md`, 2026-11-19: nothing blocking). Work through its
-    "Confusing" list: the first screen shows no way to add music (the page tabs start below it); Settings far
-    from the picture; the game controls below the board; hints written only for a keyboard (say what a tap
-    does); Undarum's upgrade cards overflow; a first-time note in Piano that it plays piano, not the song;
-    plain-word help for the Audio settings and an example code; a question before "Reset everything" and
-    Solarium's Clear; Solarium's swatches (about 21 px) and buttons (20 px) too small for a finger; a Guide
-    section on getting started. Then the "Small" list. **Already answered by
-    items 33 to 38 (2026-12-30):** the tabs are on the first screen, the questions before Reset and Clear, the
-    list of codes, touch the picture instead of a covered board. Done when: every Confusing line is fixed or answered
-    in docs/READER.md, seen at 375 px.
+**v0.9.0: phone pass** (items 11 and 32 done)
 
 **v1.0.0: release**
 
@@ -168,6 +157,11 @@
 
 ## Done
 (Emptied when v0.1.0 was finished on 2026-11-19; its summary is in CHANGELOG.md.)
+- 32 Reader's list: every Confusing line answered in docs/READER.md, seen at 375 px. New: hints say what a tap does on
+  a touch screen and which key elsewhere; Undarum's cards fit their text; Solarium's palette is 21 colours of 44 px at
+  a time on a phone, with four 44 px buttons; a strip of the picture stays above the settings on an upright phone;
+  help under each Audio setting; "Getting started" in the Guide; a line on each game; a one-time note in Piano; the
+  Dungeon's cards keep their order (2026-12-30).
 - 49 String in fullscreen: 23 to about 10 ms a frame at 1920 x 1080 (8 to 12 over three runs), graphics chip included;
   the glow is one stretched picture. Aquatic left as it is: about 13 ms, spread over many small strokes, inside the
   16.7 ms that 60 frames a second allow (2026-12-30).
@@ -274,6 +268,8 @@
   around a big drawing on a phone (today only the keyboard pans it).
 - **Phone pass (item 11).** On your phone: open every page and a few modes and games; tell a run anything
   that is hard to tap, cut off or slow.
+- **Settings on the phone (item 32).** A strip of the picture now stays at the top while you change settings: useful, or
+  in the way?
 - **Update the phone's copy of the app**: open it once with the network on, close it and open it again.
 - **Google Search Console** comes at the very end, before v1.0.0 (item 18). It needs your Google account:
   nothing to do until a run asks for the verification file or tag.

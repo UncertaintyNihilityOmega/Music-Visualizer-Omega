@@ -8,6 +8,22 @@ App.pages.define('guide', {
   label: 'Guide',
   html:
     '<div class="card">' +
+      '<div class="settings-head"><span>Getting started</span></div>' +
+      '<ol class="steps">' +
+        '<li><b>Add music.</b> On the Music page, add songs or a folder from this device, or paste a link. Nothing is uploaded: your songs stay with you. The microphone works too.</li>' +
+        '<li><b>Press play</b> on the picture. The buttons fade while you watch; touch the picture or move the mouse and they come back.</li>' +
+        '<li><b>Pick a visual</b> from the row at the bottom of the picture, and slide the row for more.</li>' +
+        '<li><b>Make it yours.</b> Settings holds colours, speed and more for each visual.</li>' +
+      '</ol>' +
+      '<details class="set-group"><summary>What each visual shows</summary><ul class="how-list" id="modeList"></ul></details>' +
+      '<details class="set-group"><summary>On a phone or tablet</summary><ul class="how-list">' +
+        '<li><b>Tap the picture:</b> the visual answers where you touch it. In Piano, the keys play.</li>' +
+        '<li><b>The &gt; button</b> puts the controls away and brings them back.</li>' +
+        '<li><b>The corner button</b> fills the whole screen.</li>' +
+        '<li><b>Games:</b> tap the picture to start. In Undarum, hold a finger where you want to walk; in Artificium, pick a tower and tap a free cell; in the Dungeon, tap a path, then a card; in Solarium, drag a colour up into the sky.</li>' +
+      '</ul></details>' +
+    '</div>' +
+    '<div class="card">' +
       '<div class="settings-head"><span>How music becomes a picture</span></div>' +
       '<ol class="steps">' +
         '<li><b>Listen.</b> About 60 times a second the app takes the last 46 thousandths of a second of sound.</li>' +
@@ -27,7 +43,7 @@ App.pages.define('guide', {
       '<p class="url-hint desc">These are the exact values every mode and game is reading at this moment.</p>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="settings-head"><span>Keys</span></div>' +
+      '<div class="settings-head"><span>Keyboard</span></div>' +
       '<div class="table-wrap"><table class="info-table keys">' +
         '<tr><td><kbd>Space</kbd></td><td>play / pause</td></tr>' +
         '<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>back / forward 5 seconds (with <kbd>Shift</kbd>: previous / next song)</td></tr>' +
@@ -57,6 +73,23 @@ App.pages.define('guide', {
   init: function(el){
     var A = App.audio.A, Aud = App.audio;
     document.getElementById('aboutVersion').textContent = 'v' + App.version;
+    // every visual on the row of buttons, in its order; one without words here is still listed by name
+    var says = {
+      basic: 'bars for the notes in the song, low ones to high ones, in several layouts.',
+      strings: 'strings that swing with the sound, one for each part of it, from low to high.',
+      emoji: 'emoji that leap, grow and change with the music. Choose them in Settings.',
+      fire: 'a campfire: small in a calm part, tall in a loud one.',
+      rain: 'drizzle that grows into a storm, with lightning on hard drum hits.',
+      nature: 'a tree and garden that grow while the music is lively. Tap the ground for a flower.',
+      clock: 'the real time, with the song moving round the dial.',
+      liquid: 'a drop of dark liquid with waves and spikes that follow the notes.',
+      ice: 'ice that cracks on drum hits and freezes over again in calm parts.',
+      aqua: 'fish, bubbles and light under a surface shaped by the bass.',
+      piano: 'the notes of the song falling onto a piano, which plays them.'
+    };
+    document.getElementById('modeList').innerHTML = [].map.call(document.querySelectorAll('.mode-btn'), function(b){
+      return App.modes.isPlay(b.getAttribute('data-mode')) ? '' : '<li><b>' + App.util.escapeHtml(b.textContent.trim()) + '</b>' + (says[b.getAttribute('data-mode')] ? ': ' + says[b.getAttribute('data-mode')] : '') + '</li>';
+    }).join('');
     // the codes, from the themes themselves, so a new one is listed by itself
     var T = App.theme, codes = document.getElementById('codesTable');
     codes.innerHTML = '<tr><th>Look</th><th>Code</th></tr>' + Object.keys(T.THEMES).map(function(id){

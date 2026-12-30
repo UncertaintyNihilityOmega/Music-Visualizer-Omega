@@ -68,3 +68,25 @@ Not tested: fullscreen and sideways (landscape) mode, the microphone, "Add files
 need the real file picker), URL adding, the "Keep a copy" switch, installing the app, Export and Import, a real
 touch device or a real iPhone, Undarum's Hard and Insane levels, dying or winning in any game, Solarium
 placing blocks, and the Settings groups for modes other than a quick read of Fire, Performance and Mini-games.
+
+## Answers (Organizer, 2026-12-30, ROADMAP item 32; seen at 375 x 812)
+
+Confusing:
+- Music page, first screen: fixed, the page tabs are on the first screen (item 34).
+- Settings far from the picture: fixed, on an upright phone the lower 210 px of the picture stay at the top.
+- Games page: fixed, each game has a line on what it is; the game is worked on the picture itself.
+- Hints for a keyboard: fixed, a touch screen gets its own words in the start screens, status lines and Guide.
+- Undarum's cards: fixed, the text breaks into lines and shrinks until it fits.
+- Piano and sound: fixed, a note on the picture the first time a song plays there.
+- Settings names: fixed for the Audio group, a line of help each. Codes: listed in the Guide (item 38).
+- Buttons without a warning: fixed (item 36). "Export" in Solarium is now "Save picture".
+- Solarium: fixed, 21 colours of 44 px at a time and four buttons of 44 px; the top line says what to do.
+- Guide: fixed, "Getting started", every visual, a phone section. The four games are described on the Games page.
+
+Small:
+- Fixed: the fullscreen button over the picture (it fades or slides away), faint status text, the clipped enemy name,
+  cards swapping places, start screens over the art (darker behind), 36 px song buttons (now 40), Shuffle's state.
+- Left on purpose: the thin line in the row of modes separates the kinds of modes; Artificium's road enters and leaves
+  at the edges of the board.
+- Not changed: Piano's chord name can touch a note dot; the double space in one song's name is in its file name.
+- Still weak: Solarium's view cannot be moved by a finger, only by the keyboard.

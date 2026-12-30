@@ -17,7 +17,7 @@
 *{ box-sizing:border-box; }
 html{ overflow-x:hidden; }
 body{
-  margin:0; min-height:100vh; overflow-x:hidden;
+  margin:0; min-height:100vh; overflow-x:hidden; overflow-x:clip;   /* clip: a hidden body would keep .peek from sticking */
   font-family:var(--font); color:var(--ink);
   background:
     radial-gradient(ellipse at 15% -10%, rgba(var(--glow1-rgb),.22), transparent 55%),
@@ -50,6 +50,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 }
 /* The picture fills the first screen but leaves the page tabs in view under it (ROADMAP item 34) */
 .stage{ position:relative; overflow:hidden; border-radius:12px; height:clamp(300px, calc(100vh - 176px), 1000px); background:var(--bg1); }
+/* On an upright phone the settings are far below the picture: while the Settings page is open the picture's
+   lower part stays at the top of the screen, so a slider's effect is seen while it moves (--cardH: bars.js). */
+@media (max-width: 767px) and (max-aspect-ratio: 1/1){
+  .viz-card.peek:not(.is-full):not(.viz-fill){ position:sticky; z-index:5; top:calc(230px - var(--cardH, 230px)); left:auto; right:auto;
+    margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); background:var(--bg1); box-shadow:0 10px 24px rgba(0,0,0,.35); }
+  .viz-card.peek ~ * .card{ scroll-margin-top:240px; }
+}
 #visualizer{ width:100%; height:100%; display:block; touch-action:none; }
 @media (max-aspect-ratio: 1/1){ .stage{ height:clamp(300px, 58vh, 720px); } }
 
@@ -195,6 +202,8 @@ kbd{ display:inline-block; min-width:1.7em; text-align:center; padding:1px 6px; 
 .settings-card{ font-size:.8rem; }
 .games-card{ font-size:.8rem; }
 .game-actions{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.game-pick{ margin-bottom:10px; }
+.game-pick .page-text{ margin:4px 2px 0; }
 .game-help{ font-size:.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5; }
 .grid-info{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; margin-bottom:10px; font-size:.74rem; }
 .grid-empty{ opacity:.6; }
@@ -225,6 +234,7 @@ kbd{ display:inline-block; min-width:1.7em; text-align:center; padding:1px 6px; 
 .set-group summary{ cursor:pointer; font-weight:700; color:var(--accent); padding:6px 2px; font-size:.82rem; }
 .set-row{ display:grid; grid-template-columns:1fr 130px 46px; align-items:center; gap:8px; padding:3px 2px; }
 .set-row label{ font-size:.76rem; opacity:.85; }
+.set-help{ grid-column:1 / -1; margin:-2px 0 6px; font-size:.72rem; line-height:1.45; color:var(--muted); }
 .set-val{ font-size:.7rem; opacity:.6; text-align:right; font-variant-numeric:tabular-nums; }
 .set-input[type=range]{ width:130px; }
 .set-input[type=color]{ width:130px; height:26px; padding:0; border:1px solid var(--line); border-radius:6px; background:none; cursor:pointer; }
@@ -306,6 +316,9 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
 .folder-name{ font-size:.8rem; padding:7px 12px; border-radius:999px; border:1px solid var(--accent); background:var(--field); color:var(--ink); min-width:0; width:160px; }
 .folder-note{ margin:0 4px 8px; }
 .folder-note[hidden]{ display:none; }
+.how-list{ margin:0 0 10px; padding:0; list-style:none; font-size:.82rem; line-height:1.55; color:var(--muted); }
+.how-list li{ margin-bottom:6px; }
+.how-list b{ color:var(--ink); }
 .track-folder{ background:none; border:none; color:var(--muted); cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; min-width:36px; min-height:36px; }
 .track-folder .ico{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .track-row .track-remove{ min-width:36px; min-height:36px; }
@@ -332,6 +345,7 @@ input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%;
   .check-row input[type=checkbox], .set-input[type=checkbox]{ width:24px; height:24px; }
   .set-row{ min-height:48px; }
   .set-input[type=file]{ min-height:40px; }
+  .track-folder, .track-row .track-remove, .folder-menu-item{ min-width:40px; min-height:40px; }
   .set-row label{ align-self:stretch; display:flex; align-items:center; }
   .viz-card{ --ctl:40px; }
   /* a slider is a 40 px tall strip to grab, with the same thin track drawn in its middle */

@@ -259,12 +259,15 @@
   }
   G.drawEnemy = drawEnemy;
   function hudText(lines, k){
-    ctx.font = (11 * k) + 'px Karla, sans-serif';
+    ctx.font = '600 ' + (12 * k) + 'px Karla, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
+    // a dark edge round the letters, so they read on any board
+    ctx.lineWidth = 3 * k;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(4,8,18,0.7)';
     for (var i = 0; i < lines.length; i++){
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillText(lines[i], 10 * k + 1, (10 + i * 15) * k + 1);
+      ctx.strokeText(lines[i], 10 * k, (10 + i * 15) * k);
       ctx.fillStyle = '#EAF2FF';
       ctx.fillText(lines[i], 10 * k, (10 + i * 15) * k);
     }
@@ -278,12 +281,13 @@
     ctx.textBaseline = 'middle';
     ctx.font = 'bold ' + (13 * k) + 'px Karla, sans-serif';
     ctx.fillStyle = '#EAF2FF';
-    ctx.fillText('Choose an upgrade  -  tap it, or press 1 / 2 / 3', w / 2, h * 0.11);
     var g = G.currentState();
     var n = GAME.cards.length;
-    var cw = Math.min(w * 0.29, 210 * k), ch = Math.min(h * 0.62, 190 * k);
-    var gap = cw * 0.1;
+    // narrow cards (a phone) are taller, so their text keeps a size that can be read
+    var cw = Math.min(w * 0.31, 210 * k), ch = Math.min(h * 0.68, (cw < 150 * k ? 270 : 190) * k);
+    var gap = Math.min(cw * 0.1, 6 * k);
     var total = n * cw + (n - 1) * gap;
+    ctx.fillText(U.touch() ? 'Tap an upgrade' : 'Choose an upgrade: click it, or press 1, 2 or 3', w / 2, h / 2 - ch / 2 + h * 0.04 - 18 * k);
     GAME.cardRects = [];
     for (var i = 0; i < n; i++){
       var c = GAME.cards[i];
@@ -299,22 +303,36 @@
       ctx.fillStyle = c.color;
       ctx.font = 'bold ' + (15 * k) + 'px Karla, sans-serif';
       ctx.fillText(String(i + 1), x + 14 * k, y + 14 * k);
-      ctx.font = 'bold ' + (12.5 * k) + 'px Karla, sans-serif';
-      ctx.fillStyle = '#EAF2FF';
-      ctx.fillText(c.name, x + cw / 2, y + ch * 0.35);
-      ctx.font = (10.5 * k) + 'px Karla, sans-serif';
-      ctx.fillStyle = 'rgba(234,242,255,0.72)';
       var label;
       if (c.evo) label = c.tag || 'EVOLUTION';
       else { var lv = g.lv[c.id]; label = lv === 0 ? 'NEW' : 'Lv ' + lv + '  →  ' + (lv + 1); }
-      ctx.fillText(label, x + cw / 2, y + ch * 0.47);
-      U.wrapText(ctx, c.desc || '', x + cw / 2, y + ch * 0.58, cw * 0.86, 12 * k, 10 * k);
+      // name, level, then what it does, each broken into lines; the letters shrink until all of it fits
+      var top = y + ch * 0.29, room = ch * 0.68, s = 1.3, name, tag, desc;
+      do {
+        s -= 0.1;
+        ctx.font = 'bold ' + (12.5 * k * s) + 'px Karla, sans-serif';
+        name = U.wrapLines(ctx, c.name, cw * 0.9);
+        ctx.font = (10.5 * k * s) + 'px Karla, sans-serif';
+        tag = U.wrapLines(ctx, label, cw * 0.9);
+        ctx.font = (10.5 * k * s) + 'px Karla, sans-serif';
+        desc = U.wrapLines(ctx, c.desc || '', cw * 0.88);
+      } while (s > 0.65 && ((name.length * 15 + (tag.length + desc.length) * 12.5 + 10) * k * s > room));
+      var ty = top + 7 * k * s, cx = x + cw / 2;
+      ctx.font = 'bold ' + (12.5 * k * s) + 'px Karla, sans-serif';
+      ctx.fillStyle = '#EAF2FF';
+      name.forEach(function(t){ ctx.fillText(t, cx, ty); ty += 15 * k * s; });
+      ctx.font = (10.5 * k * s) + 'px Karla, sans-serif';
+      ctx.fillStyle = 'rgba(234,242,255,0.78)';
+      tag.forEach(function(t){ ctx.fillText(t, cx, ty); ty += 12.5 * k * s; });
+      ty += 5 * k * s;
+      ctx.fillStyle = 'rgba(234,242,255,0.7)';
+      desc.forEach(function(t){ ctx.fillText(t, cx, ty); ty += 12.5 * k * s; });
     }
   }
   G.drawCards = drawCards;
   function drawOverlay(title, sub, k){
     var w = Can.canvas.width, h = Can.canvas.height;
-    ctx.fillStyle = 'rgba(4,8,18,0.66)';
+    ctx.fillStyle = 'rgba(4,8,18,0.8)';
     ctx.fillRect(0, 0, w, h);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -323,7 +341,12 @@
     ctx.fillText(title, w / 2, h / 2 - 12 * k);
     ctx.font = (12 * k) + 'px Karla, sans-serif';
     ctx.fillStyle = 'rgba(234,242,255,0.75)';
-    ctx.fillText(sub, w / 2, h / 2 + 14 * k);
+    // one line or a list of them, broken to the width of the picture
+    var y = h / 2 + 14 * k;
+    [].concat(sub).forEach(function(t){
+      U.wrapLines(ctx, t, Math.min(w - 100 * k, 460 * k)).forEach(function(l){ ctx.fillText(l, w / 2, y); y += 16 * k; });
+      y += 3 * k;
+    });
   }
   G.drawOverlay = drawOverlay;
 

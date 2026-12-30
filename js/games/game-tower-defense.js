@@ -812,9 +812,9 @@
       'Wave ' + TD.level + (TD.breaks ? '   break x' + TD.breaks : '') + '   next in ' + Math.max(0, Math.ceil(TD.waveT)) + 's',
       '💰 ' + Math.round(TD.money) + '   Lives ' + TD.lives + '   Enemies ' + TD.enemies.length,
       'Time ' + U.formatTime(TD.time) + '   Best ' + U.formatTime(TD.best) + '   ' + G.gameSpeed() + 'x',
-      TD.buying ? 'Placing ' + G.itemById(TD, TD.buying).name + ' – tap a cell or press Enter (Esc cancels)'
+      TD.buying ? 'Placing ' + G.itemById(TD, TD.buying).name + (U.touch() ? ': tap a free cell' : ': click a cell or press Enter (Esc cancels)')
                 : (TD.placing ? 'Positioning – drag towers, drop on the bin to sell'
-                              : G.DIFFS[Cfg.CFG.games.difficulty].label + ' – WASD moves the selector, Enter upgrades')
+                              : G.DIFFS[Cfg.CFG.games.difficulty].label + (U.touch() ? ': tap a tower to choose it' : ': WASD moves the selector, Enter upgrades'))
     ], k);
   }
 
@@ -863,7 +863,7 @@
   function renderGridInfo(){
     var el = document.getElementById('gridInfo');
     if (!el) return;
-    if (!TD.sel){ el.innerHTML = '<span class="grid-empty">No cell selected – tap the board or use WASD.</span>'; return; }
+    if (!TD.sel){ el.innerHTML = '<span class="grid-empty">No cell selected: ' + (U.touch() ? 'tap the board.' : 'click the board or use WASD.') + '</span>'; return; }
     var t = towerAt(TD.sel.gx, TD.sel.gy);
     if (!t){
       var blocked = !cellFree(TD.sel.gx, TD.sel.gy);
@@ -968,6 +968,7 @@
     state: TD,
     items: TD_ITEMS,
     label: 'Artificium',
+    how: { touch: 'Pick a tower from the list under the picture, then tap a free cell.', keys: 'Pick a tower with 1 to 9 or from the list under the picture, then click a free cell. P pauses.' },
     unit: 'wave',
     dmgStat: 'power',
     // Power Tech already gives its +10% a level in towerStats(); the shared 1.2% a level on top made level 10
