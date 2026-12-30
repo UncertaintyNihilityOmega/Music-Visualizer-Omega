@@ -1,10 +1,11 @@
 # ROADMAP: build queue and current state
 
 ## Now
-- The user's plan of 2026-12-30 is in the queue as items 33 to 48; the run of that day works through it.
-- v0.1.0 is tagged. No later snapshot can be tagged yet: v0.2.0 waits on items 22 and 23 (your checks).
-- Built and waiting on you: 22, 23 (v0.2.0); 24, 25 (v0.3.0); 26 piano sound, 29 fish (v0.4.0); 30 Artificium
-  balance, D16 (v0.6.0); 16 mini-game looks (v0.8.0).
+- Next: item 49 (v0.3.0, String's speed in fullscreen), then item 32 (v0.9.0, what is left of the Reader's list).
+- The user's plan of 2026-12-30 is built (see "Done"); 35, 40, 42 and 44 wait on the user.
+- v0.1.0 is tagged. No later snapshot can be tagged yet: v0.2.0 waits on items 22, 23, 35 and 40 (your checks).
+- Also built and waiting on you: 24, 25 (v0.3.0); 26, 29 (v0.4.0); 30 Artificium balance, D16 (v0.6.0);
+  16 mini-game looks (v0.8.0).
 - v1.0.0 (items 12, 18) comes after every snapshot before it is finished.
 
 ## Rules
@@ -42,35 +43,14 @@
     permission by itself. Reconnect now asks once and only checks the rest (it asked for each one, and a second
     ask after the tap was used up could be refused); the Music page says to choose "Allow on every visit".
     Page loads with no console errors; the prompt itself cannot be shown in the preview pane.
-
-33. **Controls on the picture** (user plan, 2026-12-30). The control panel under the picture goes. On the picture:
-    top right, one row in this order: ">" toggle, Shuffle, Previous, Play/Pause, Next, Repeat, Fullscreen; under
-    Fullscreen a vertical song-position bar down to just above the modes bar; under Repeat a vertical volume bar
-    of its own length with a drawn icon (not an emoji). The ">" button slides the right side off to the right and
-    the modes bar off the bottom, and is the only button left, at the top right. The song name moves from the
-    bottom bar to the top left and fades with the rest; a setting keeps it visible. The song map on the position
-    bar is off by default, with a setting. A tap in fullscreen no longer pauses (it blocked the touch effects;
-    this ends item 21). Done when: seen at 1280 px and 375 px, windowed and fullscreen, and every button works.
-34. **Bigger picture, one modes bar** (user plan). The mode and game rows and the song name under the picture go;
-    the bar on the picture shows in the window too, the picture is bigger, and the bars fade there as well. Done
-    when: the page tabs are in view on the first screen at 1366 x 768 and 375 x 812.
-35. **Android's "how to leave full screen" message** (user plan, `inspiration/phone-popup.png`) covers the modes
-    bar. Find out whether a page can stop it; if not, keep the bar clear of it. Done when: the facts are in
-    FACTS.md and the bar can be used while the message shows (phone check).
-36. **Music page** (user plan). Drop "Open a music folder" and "Add files" if the drop area does both jobs (a
-    folder picked there must still be remembered). "Install the app" goes away as soon as the app is installed.
-    Music and microphone never play at once. "Delete the copies" and "Forget them" ask first. When songs wait for
-    Reconnect, a box on top of the page offers it for about 8 seconds at every start. Repeat is remembered.
-37. **Descriptions switch** (user plan): a setting, on by default, that hides every explaining text; errors and
-    buttons stay. Remove for good: '"Theme" lets the active code choose.' and 'Some words change how the whole
-    app looks.'
-38. **Guide: codes** (user plan): a closed-by-default part of the Guide that lists every code in the app.
-39. **Keys** (user plan): holding V goes to the next mode every half second, not at key-repeat speed; holding S
-    (or any game key) in a game never scrolls or changes the page, also in fullscreen.
-40. **Black picture and vanishing drawings in the desktop app** (user plan, `inspiration/visual-glitch.png`):
-    now and then the picture goes black and then emoji, icons, clock colours are missing until a restart. Find
-    the cause and fix it. Done when: the cause is reproduced and a check guards the fix.
-41. **Flashing switch** (user plan): one setting that stops the white flash over the picture in every mode.
+35. **Android's "how to leave full screen" message.** It is the browser's own and no way for a page to stop it was
+    found (FACTS.md "Phones"). **Built 2026-12-30, waiting on the phone check:** on Android the modes bar stands
+    78 px higher for the first 6 seconds of fullscreen. Done when: the bar can be used while the message shows.
+40. **Black picture and vanishing drawings in the desktop app** (`inspiration/visual-glitch.png`). **Fixed
+    2026-12-30, waiting on your use:** the graphics card empties every kept drawing when its driver restarts, and
+    the app never drew them again. Now each is made by `Can.surface` and drawn again (`check.js` 9d). Reproduced
+    by emptying them by hand (Nature's brightness 25 to 82, like the picture; 29 after the fix), not with a real
+    driver restart. Done when: a week of use without it.
 
 **v0.3.0: custom modes**
 
@@ -95,13 +75,14 @@
     full it drains out of the bottom in about 30 s and starts again. In fullscreen a tap on Sand does not
     pause. 0.55 to 0.7 ms a frame with the picture 95% full. Weak: on a phone a drag on the Sand picture does
     not scroll the page; quiet passages not measured.
-
-42. **Idle animations** (user plan): 20 different ones in Settings, for the user to try and pick the best. Done
-    when: all 20 can be picked, each one looks different, and the user has chosen.
-43. **Nature: flowers keep their distance** (user plan): tapping one spot stacks flowers on each other; a new one
-    needs free ground round it.
-44. **Liquid: more alive** (user plan): it does not answer the microphone, and its two spikes always stay on top.
-    Done when: it moves with a microphone-level signal and the spikes travel round the drop.
+42. **Idle animations: pick one.** **Built 2026-12-30:** twenty in `js/core/idle.js`, setting "Idle animation"
+    (Performance & feel); `test.js` checks no two are alike. Done when: the user has chosen (then item 48).
+44. **Liquid: more alive.** **Built 2026-12-30, waiting on your look:** the horns and the bass travel round the
+    drop, a ripple follows the voices, the drop drifts. The microphone is turned up to a song's level before the
+    analysis (all modes): at room level Liquid's drive was 0 and is now 0.70; silence stays still. Tested with a
+    song played in as a quiet stream, not with a real microphone.
+49. **String in fullscreen.** 23 ms a frame at 1920 x 1080, graphics chip included (found 2026-12-30 while
+    measuring Ice): the glow and the long strokes. Aquatic is next at 15 ms. Done when: both under 10 ms.
 
 **v0.4.0: special modes**
 
@@ -126,11 +107,6 @@
     through. Seen at 1280 px and 375 px; 0.6 ms a frame at 1280 px, 1.1 ms at 375 px; still calm when quiet
     (change per frame 1.4) and lively when loud (9.3).
 
-45. **Ice: slow in fullscreen** (user plan). Measure ms per frame at fullscreen size, find the cost, fix it. Done
-    when: under 4 ms a frame at 1920 x 1080 in a loud passage.
-46. **Aquatic: fish gather at the sides** while music plays (user plan; probably pushed there by ripples from the
-    middle). Done when: measured over a loud minute, the middle half of the picture holds about half of the fish.
-47. **Piano: play the keys while the song is paused** (user plan; the "known limit" of item 26).
 
 **v0.5.0: song map** (items 6 and 7 done)
 
@@ -176,7 +152,9 @@
     does); Undarum's upgrade cards overflow; a first-time note in Piano that it plays piano, not the song;
     plain-word help for the Audio settings and an example code; a question before "Reset everything" and
     Solarium's Clear; Solarium's swatches (about 21 px) and buttons (20 px) too small for a finger; a Guide
-    section on getting started. Then the "Small" list. Done when: every Confusing line is fixed or answered
+    section on getting started. Then the "Small" list. **Already answered by
+    items 33 to 38 (2026-12-30):** the tabs are on the first screen, the questions before Reset and Clear, the
+    list of codes, touch the picture instead of a covered board. Done when: every Confusing line is fixed or answered
     in docs/READER.md, seen at 375 px.
 
 **v1.0.0: release**
@@ -192,6 +170,24 @@
 
 ## Done
 (Emptied when v0.1.0 was finished on 2026-11-19; its summary is in CHANGELOG.md.)
+- 33, 34 The controls lie on the picture and the picture is bigger: one row (">", Shuffle, Previous, Play, Next,
+  Repeat, Fullscreen), upright volume and position bars, one modes bar, the song name top left; all fade in the
+  window too; ">" slides them off. In games and on Piano's keys they step aside. A tap no longer pauses (this ends
+  item 21). Seen at 1366 x 768 and 375 x 812; the fullscreen layout through the iPhone stand-in only, because the
+  preview pane refuses real fullscreen (2026-12-30).
+- 36 Music page: one drop area (a folder picked there is remembered), Install goes at once, music and microphone
+  never together, a question before delete / forget / reset / clear, Reconnect offered on top for 8 s, repeat
+  remembered. The installed app itself was not tested (2026-12-30).
+- 37, 38, 41 "Show descriptions" and "White flashes" switches; every code in the Guide, closed by default (2026-12-30).
+- 39 Holding V: one mode every half second. A key held in a game never reaches the page (a held S opened Settings
+  and left fullscreen; a held arrow changed the volume). Also found: "Render resolution" did nothing, because a
+  settings group could have one listener only (2026-12-30).
+- 43 Nature: a flower needs free ground; 40 taps on one spot gave 17 flowers, none touching (2026-12-30).
+- 45 Ice: 57 to 8 ms a frame at 1920 x 1080, graphics chip included (an empty picture costs 2). The old goal of
+  4 ms counted the script only (now 1.5 to 2.7). Basic, measured beside it, went from 41 to 13 ms (2026-12-30).
+- 46 Aquatic: each kick pushed every fish away from one point near the middle; now each darts its own way and keeps
+  room. Over 30 loud seconds the middle half of the picture held 50% of the fish (2026-12-30).
+- 47 Piano: touched keys have a sound engine of their own and play while the song is paused (2026-12-30).
 - 11 Phone pass: on a touch screen every control is 40 px or more (many were 18 to 37 px at 375 px) and a
   Settings row's words work its control (`check.js` rule 8g); no page scrolls sideways at 375 px; the folder
   and microphone fallbacks are in place; Fire and Nature cost 1.65 and 1.37 ms a frame on the PC. A Reader
@@ -242,6 +238,16 @@
   (2026-11-19).
 
 ## For the user
+- **Try the new controls** on the PC and the phone, also in real fullscreen (no run can test that): the buttons at the
+  top right, the two upright bars, ">" to put everything away. On Android: is the modes bar clear of the browser's
+  message (item 35)?
+- **Idle animations (item 42).** Stop the music, Settings > Performance & feel > "Idle animation": try the twenty
+  and say which one is best.
+- **Liquid (item 44)** with a song and with the microphone: alive enough? Spikes right?
+- **Desktop app glitch (item 40).** Tell a run if the black picture or the missing drawings ever come back.
+- **Ice and Basic in fullscreen**: still slow anywhere?
+- **The scheduled task's folder.** Its prompt still names `Desktop\Claude_Test\Music Visualizer Omega`; the
+  project is now in `Desktop\U0-Omega\Music Visualizer Omega`. Change the path in the task's prompt.
 - **Screen stays on (item 22).** Update the app on your phone (see below), play a song in fullscreen and leave
   the phone alone: the screen should stay on to the end of the song and fullscreen should stay. Pause: the
   screen may then go off as usual.

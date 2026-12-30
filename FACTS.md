@@ -47,6 +47,12 @@ One home per fact. Measured numbers about our own tools are in engine/README.md.
   https://www.gamingonlinux.com/2023/07/vampire-survivors-switching-to-new-game-engine-on-august-17; read 2026-11-15.)
 
 ## Phones
+- Android Chrome shows its own message ("Drag from top and swipe...") each time a page enters fullscreen. It is a
+  security notice: Chromium's fullscreen notes treat it as the browser's, and no switch for a page was found. (Searched
+  2026-12-30: https://chromium.googlesource.com/chromium/src/+/main/docs/security/fullscreen.md; an absence, not a proof.)
+- A canvas can lose its contents when the graphics driver crashes or memory runs out: the browser fires "contextlost",
+  then "contextrestored" with a blank canvas, and the page must draw again.
+  (https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextrestored_event; read 2026-12-30.)
 - A native Android app lists every song through the media store with the permission `READ_MEDIA_AUDIO`
   (Android 13 and later). A web page has no such access: it gets only the files or the folder the user picks.
   (https://developer.android.com/training/data-storage/shared/media; read 2026-11-16.)

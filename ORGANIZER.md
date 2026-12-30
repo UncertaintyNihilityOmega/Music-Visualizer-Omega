@@ -82,8 +82,16 @@ A review by a fresh session every 4 packages; a Reader pass before a release.
   Solarium. Ids in the code stay `rpg`, `td`, `cards`, `sandbox`.
 - **Theme codes:** Omega is the default (dark purple). "Love" is the old look. "Tessa" is electric; its button
   stands next to Omega's. The README lists every code word and does not say what any of them does.
-- **Buttons** carry a small drawn icon left of the text (modes, codes, layouts, the four page tabs). No settings
-  icon on the picture: the Settings tab is enough (the S key opens it).
+- **Buttons** carry a small drawn icon left of the text (modes, codes, layouts, the four page tabs).
+- **Controls on the picture** (`js/player/bars.js`; the user's design of 2026-12-30): top right one row in a fixed
+  order (">", Shuffle, Previous, Play, Next, Repeat, Fullscreen), the upright volume bar under Repeat and position bar
+  under Fullscreen, one modes bar along the bottom, the song name top left. All fade after 3.5 s, in the window too;
+  ">" slides them off and stays alone. In a game or Solarium a touch on the picture puts them away. A tap on the
+  picture always belongs to the mode, never to pause. There is no panel or mode row under the picture.
+- **Asking first:** anything that deletes or resets goes through `App.dialog.ask`. **Descriptions** carry the class
+  `desc` ("Show descriptions" hides them); errors never do.
+- **Kept drawings** (sprites, backgrounds) are made with `App.canvas.surface` and forgotten in `App.canvas.onLost`,
+  because the graphics card can empty them at any time.
 - **Behaviour:** visuals stay calm in quiet passages and move a lot in active ones. An example video shows how a
   visualiser behaves, not its palette: a mode keeps its colours unless the user asks. For a mode built from a
   video, look hardest at the moments the music booms.
@@ -120,9 +128,8 @@ A review by a fresh session every 4 packages; a Reader pass before a release.
   saves while it runs: the preview's tabs share storage with the user's.
 - **Touch screens:** every control is 40 px or more where the pointer is a finger (`pointer: coarse` in
   `styles.css`); with a mouse the look is unchanged.
-- **Fullscreen:** one set of rules for real fullscreen and the iPhone stand-in (class "is-full"). The picture
-  fills the screen; the buttons lie over its lower edge in one sliding line and fade out after 3.5 s without a
-  touch; a phone held upright turns the picture sideways (a setting, on by default). Every mode must look right
+- **Fullscreen:** one set of rules for real fullscreen and the iPhone stand-in (class "is-full"); the controls lie on
+  the picture as in the window; a phone held upright turns the picture sideways (a setting, on by default). Every mode must look right
   in fullscreen on a phone.
 - **iPhone:** sound session "playback" (the silent switch does not mute), the fullscreen button fills the window,
   text boxes use 16 px letters. `check.js` guards all three. Checked by the user on a real iPhone: all working.

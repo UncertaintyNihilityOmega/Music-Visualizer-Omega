@@ -189,6 +189,7 @@ needs about 10 s to grow or die back (0.50 loud against 0.15 quiet when given th
 - Listens to: 20 log bars 40 to 9000 Hz round the edge (bass bottom, treble top, mirrored); `drive` sets how far
   the edge moves and how fast the whirlpool turns; `kick` swells the drop; `snareHit` throws droplets.
 - Calm against lively: a calm passage is a near circle that breathes; a loud one has long lobes.
+- 2026-12-30: the horns and the bass travel round the drop (they stood on top), a ripple follows `mid`, the drop drifts.
 - The boom, measured on the example video (bass hits at 49.8 s and 129.8 s, found with ffmpeg `astats` on the
   sound below 140 Hz): within two frames the drop is about 1.4 times its size with two sharp horns on its upper
   left and right; a bright copy flashes behind it; the background jumps towards the viewer and specks fly out;

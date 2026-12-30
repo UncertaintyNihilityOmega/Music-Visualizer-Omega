@@ -4,9 +4,19 @@ What someone using the app would notice. Newest first. Each finished snapshot ge
 ROADMAP.md "Done" is emptied for the next one.
 
 ## 0.2.0-dev (in progress: everyday playing)
-- **Tap to pause in fullscreen.** In fullscreen, one tap or click on the picture pauses the song and another
-  plays it; a pause or play sign shows in the middle for a moment. In Piano a tap on the keys still plays the
-  key. Settings > Performance & feel > "In fullscreen, a tap on the picture pauses and plays" turns it off.
+- **The controls are on the picture now.** Play, skip, shuffle, repeat, volume, the song's position and the modes lie
+  on a bigger picture, in the window as in fullscreen, and fade away when nothing is touched. The ">" button puts them
+  all away. The song's name is at the top left. A tap in fullscreen no longer pauses: it plays with the picture.
+- **Asks before it deletes**: copies, remembered songs, all settings, a Solarium drawing.
+- **Reconnect is offered on top of the page** for a few seconds when songs from last time are waiting. Repeat is
+  remembered. Music and microphone no longer run together.
+- **New switches** in Performance & feel: twenty idle animations, descriptions, white flashes, the song's name, the
+  song's loud parts on the position bar. The Guide lists every code.
+- **Fixed: a black or smeared picture with missing emoji, icons and clock colours**, mostly in the desktop app.
+- **Fixed:** holding S in a game opened Settings; "Render resolution" did nothing; holding V raced through the modes.
+- **The microphone works at room level** in every mode. **Liquid** is livelier: its spikes travel round the drop.
+- **Ice and Basic are several times faster in fullscreen.** Aquatic's fish spread out, Nature's flowers keep their
+  distance, and Piano's keys play while the song is paused.
 - **The screen stays on while music plays**, like a video: the phone no longer dims and locks in the middle
   of a song (which also threw it out of fullscreen). Paused, the screen goes off as usual. Settings >
   Performance & feel > "Keep the screen on while music plays".

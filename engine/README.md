@@ -120,3 +120,12 @@ is wrong. Two ways to get a number that means something:
 Measured with the read-back, idle song, full part, 583 x 216 canvas: Nature 23.5 ms before the tree was drawn
 one stroke per depth; plain look 19.4; 5 branch levels 12.1; Liquid 9.7. Without the read-back Fire's hearth
 style is the heaviest mode at 15 ms. Real frame rate must be measured with the pane on screen, or on a phone.
+
+## Speed with the graphics chip included (2026-12-30)
+Script time alone hid Ice's fault (1.6 ms of script, 57 ms in all). To time everything: draw 40 or more frames by hand
+through `App.modes.frame`, then read one pixel (`getImageData(0, 0, 1, 1)`), which waits for the chip; divide by the
+frames. Read a pixel once before starting too, and measure an empty mode for the floor (2 ms). At 1920 x 1080, loud, on
+an Intel UHD chip: Basic 13 (was 41), String 23, Aquatic 15, Liquid 10, Clock 9, Fire 8, Ice 8 (was 57), Rain 6, Nature
+6, Emoji 6, Piano 4. The pane's own frame rate stops near 28 even with nothing drawn: do not use it.
+
+`songtest.js` takes a name, so its songs can run side by side (three or four at once), which is quicker than one run.

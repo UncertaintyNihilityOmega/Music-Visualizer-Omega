@@ -127,6 +127,9 @@ the end; 5-hour meter from 1%, weekly from 46%):
 | Item 16 two design steps with before and after pictures | 11% | 1% |
 | Item 11 touch targets | 6% | 1% |
 
+Run of 2026-12-30 (started by hand, Opus 5.6, no agents; the user's plan arrived at the start): 16 queue items in
+five commits took the 5-hour meter from 24% to about 36% and the weekly one from 4% to 5%.
+
 Lesson: probing a whole game by script (`Probe.*`) costs far less than playing it through screenshots.
 
 A step costs about 10 to 20% of the 5-hour meter; an agent step with browser checks about 10%, three mode fixes by one agent about 10% (2026-11-19). Browser checks cost
