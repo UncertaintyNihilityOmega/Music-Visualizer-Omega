@@ -88,6 +88,27 @@
      string's slice of the sound wave, its speed and brightness how loud the
      slice is. A kick thickens every arc; a snare (a pluck) makes one flare. */
   var arcPos = new Float32Array(MAX_STRINGS), arcInit = false;
+  // The strings' glow: the same line, wide, on a picture an eighth of the size, stretched over the frame once all of
+  // them are drawn (stretching blurs it for nothing). A blurred shadow under every string took 10 ms a frame at
+  // 1920 x 1080 on an Intel graphics chip.
+  var glowCv = null, glowUsed = false;
+  Can.onLost(function(){ glowCv = null; });
+  function glowLine(line, rgb, width, a, w, h, k){
+    var gw = Math.ceil(w / (8 * k)), gh = Math.ceil(h / (8 * k));
+    if (!glowCv || glowCv.width !== gw || glowCv.height !== gh) glowCv = Can.surface(gw, gh);
+    var g = glowCv.getContext('2d');
+    if (!glowUsed){ g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, gw, gh); g.setTransform(gw / w, 0, 0, gh / h, 0, 0); g.lineJoin = 'round'; glowUsed = true; }
+    g.strokeStyle = U.rgba(rgb, a.toFixed(3));
+    g.lineWidth = width;
+    g.stroke(line);
+  }
+  function layGlow(w, h){
+    if (!glowUsed) return;
+    glowUsed = false;
+    ctx.globalAlpha = 0.6;
+    ctx.drawImage(glowCv, 0, 0, w, h);
+    ctx.globalAlpha = 1;
+  }
   function drawLadder(w, h, k, n, m, lk, big, glowAmt, dt, calm){
     var cx = w / 2, yB = h * 0.93, yT = h * 0.07;
     var gapB = Math.min(w * 0.035, 22 * k), gapT = Math.min(w * 0.42, h * 0.5);
@@ -224,10 +245,6 @@
       var drive = (v * 0.7 + A.punch * (1 - f) * 0.5) * (0.25 + 0.75 * calm);
       ctx.strokeStyle = U.rgba(rgb, (0.5 + drive * 0.45).toFixed(3));
       ctx.lineWidth = (2.6 - f * 1.5 + drive * 3.6) * cfg.width * k;
-      if (glowAmt > 0.01){
-        ctx.shadowColor = U.rgba(rgb, 0.9);
-        ctx.shadowBlur = (5 + drive * 30) * glowAmt * k;
-      }
 
       // displacement of every point of this string
       for (var i = 0; i <= pts; i++){
@@ -255,24 +272,24 @@
 
       var y0 = cy + (0.5 - f) * (n - 1) * gapPx;
       var R = minDim * (0.17 + 0.25 * f), rot = t * 0.06 * (li % 2 ? 1 : -1) - Math.PI / 2;
-      ctx.beginPath();
+      var line = new Path2D();
       var px, py, lastY = 0;
       for (i = 0; i <= pts; i++){
         if (ring){
           var ang = rot + (i / pts) * 6.283, rr = R + ys[i];
           px = cx + Math.cos(ang) * rr; py = cy + Math.sin(ang) * rr;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          if (i === 0) line.moveTo(px, py); else line.lineTo(px, py);
         } else {
           px = (i / pts) * w; py = y0 + ys[i];
-          if (i === 0) ctx.moveTo(px, py);
-          else if (digital && py !== lastY){ ctx.lineTo(px, lastY); ctx.lineTo(px, py); }
-          else ctx.lineTo(px, py);
+          if (i === 0) line.moveTo(px, py);
+          else if (digital && py !== lastY){ line.lineTo(px, lastY); line.lineTo(px, py); }
+          else line.lineTo(px, py);
           lastY = py;
         }
       }
-      if (ring) ctx.closePath();
-      ctx.stroke();
-      ctx.shadowBlur = 0;
+      if (ring) line.closePath();
+      if (glowAmt > 0.01) glowLine(line, rgb, ctx.lineWidth + (4 + drive * 24) * glowAmt * k, Math.min(1, 0.35 + drive * 0.5), w, h, k);
+      ctx.stroke(line);
 
       if (!ring && cfg.reflect){
         ctx.save();
@@ -304,6 +321,8 @@
         ctx.globalAlpha = 1;
       }
     }
+
+    layGlow(w, h);
 
     if (ring && lk.inward){
       ctx.fillStyle = '#000';

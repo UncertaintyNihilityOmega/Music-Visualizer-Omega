@@ -125,7 +125,7 @@ style is the heaviest mode at 15 ms. Real frame rate must be measured with the p
 Script time alone hid Ice's fault (1.6 ms of script, 57 ms in all). To time everything: draw 40 or more frames by hand
 through `App.modes.frame`, then read one pixel (`getImageData(0, 0, 1, 1)`), which waits for the chip; divide by the
 frames. Read a pixel once before starting too, and measure an empty mode for the floor (2 ms). At 1920 x 1080, loud, on
-an Intel UHD chip: Basic 13 (was 41), String 23, Aquatic 15, Liquid 10, Clock 9, Fire 8, Ice 8 (was 57), Rain 6, Nature
+an Intel UHD chip: Basic 13 (was 41), String 10 (was 23), Aquatic 13, Liquid 10, Clock 9, Fire 8, Ice 8 (was 57), Rain 6, Nature
 6, Emoji 6, Piano 4. The pane's own frame rate stops near 28 even with nothing drawn: do not use it.
 
 `songtest.js` takes a name, so its songs can run side by side (three or four at once), which is quicker than one run.

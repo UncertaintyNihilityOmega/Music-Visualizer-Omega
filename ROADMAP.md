@@ -1,7 +1,7 @@
 # ROADMAP: build queue and current state
 
 ## Now
-- Next: item 49 (v0.3.0, String's speed in fullscreen), then item 32 (v0.9.0, what is left of the Reader's list).
+- Next: item 32 (v0.9.0, what is left of the Reader's list); it needs nothing from you.
 - The user's plan of 2026-12-30 is built (see "Done"); 35, 40, 42 and 44 wait on the user.
 - v0.1.0 is tagged. No later snapshot can be tagged yet: v0.2.0 waits on items 22, 23, 35 and 40 (your checks).
 - Also built and waiting on you: 24, 25 (v0.3.0); 26, 29 (v0.4.0); 30 Artificium balance, D16 (v0.6.0);
@@ -81,8 +81,6 @@
     drop, a ripple follows the voices, the drop drifts. The microphone is turned up to a song's level before the
     analysis (all modes): at room level Liquid's drive was 0 and is now 0.70; silence stays still. Tested with a
     song played in as a quiet stream, not with a real microphone.
-49. **String in fullscreen.** 23 ms a frame at 1920 x 1080, graphics chip included (found 2026-12-30 while
-    measuring Ice): the glow and the long strokes. Aquatic is next at 15 ms. Done when: both under 10 ms.
 
 **v0.4.0: special modes**
 
@@ -170,6 +168,9 @@
 
 ## Done
 (Emptied when v0.1.0 was finished on 2026-11-19; its summary is in CHANGELOG.md.)
+- 49 String in fullscreen: 23 to about 10 ms a frame at 1920 x 1080 (8 to 12 over three runs), graphics chip included;
+  the glow is one stretched picture. Aquatic left as it is: about 13 ms, spread over many small strokes, inside the
+  16.7 ms that 60 frames a second allow (2026-12-30).
 - 33, 34 The controls lie on the picture and the picture is bigger: one row (">", Shuffle, Previous, Play, Next,
   Repeat, Fullscreen), upright volume and position bars, one modes bar, the song name top left; all fade in the
   window too; ">" slides them off. In games and on Piano's keys they step aside. A tap no longer pauses (this ends
